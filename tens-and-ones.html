@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tens and Ones</title>
+<meta name="claude:search" content="Tens and Ones is a free, ad-free place value game for kindergarten through 2nd grade. Kids build numbers with ten-rods and single cubes, count blocks, and solve short read-aloud word problems that add tens and ones together. Three levels: build it, count it, story time. Chunky colorful blocks, no sign-up.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;--good:#12805A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--good:#5BE0A8;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--good:#5BE0A8;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:600;gap:8px}
+header a,#say,.ctl{text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:600}
+h1{margin:6px 0 0;font-size:2.2rem}
+h1 b{color:var(--hl)}
+#q{font-size:clamp(1.15rem,4.8vw,1.5rem);font-weight:600;margin:8px 0;max-width:34ch;line-height:1.35}
+#stage{display:flex;flex-direction:column;align-items:center;gap:6px;margin:8px 0;width:100%}
+.row{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;width:100%}
+.grp{display:flex;flex-direction:column;align-items:center}
+.grp>small{color:var(--muted);font-weight:600}
+.mat{display:flex;gap:16px;justify-content:center;align-items:flex-end;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:12px 14px;min-width:140px;min-height:calc(var(--u)*10 + 44px);box-sizing:border-box}
+.z{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px}
+.z small{color:var(--muted);font-weight:600}
+.tz{display:flex;gap:5px;align-items:flex-end}
+.oz{display:grid;grid-template-columns:repeat(5,var(--u));gap:4px;align-content:end}
+.rod{display:block;width:var(--u);height:calc(var(--u)*10);background:#38C9B8;border-radius:3px;box-shadow:0 3px 0 rgba(0,0,0,.25);background-image:linear-gradient(to bottom,rgba(27,23,64,.4) 1px,transparent 1px);background-size:100% var(--u)}
+.one{display:block;width:var(--u);height:var(--u);background:#FFC93C;border:1.5px solid rgba(27,23,64,.5);border-radius:3px;box-sizing:border-box;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+#cnt{margin:0;font-weight:600;color:var(--muted)}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:6px 0}
+.ctl{font-size:1.2rem;min-height:48px;min-width:64px}
+.ctl:disabled{opacity:.35;cursor:default}
+.ctl.main{background:var(--hl);border-color:var(--hl);color:var(--on-hl)}
+.ctl.t{background:#38C9B8;border-color:#1B1740;color:#1B1740}
+.ctl.o{background:#FFC93C;border-color:#1B1740;color:#1B1740}
+#fb{min-height:2.8em;font-weight:600;margin:4px 0;max-width:36ch}
+#fb.good{color:var(--good)}#fb.bad{color:var(--hl)}
+#choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px 0 12px}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:18px;min-width:84px;min-height:72px;padding:8px 14px;cursor:pointer;font-weight:700;font-size:1.7rem;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.18);transition:transform .15s}
+.opt:hover:not(:disabled){transform:translateY(-4px)}
+.opt:disabled{opacity:.3;cursor:default}
+.opt.ok{opacity:1;border-color:var(--good)}
+#stars{font-size:1.8rem;color:var(--hl);letter-spacing:4px}
+.tag{color:var(--muted);font-size:.9rem;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.opt{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><a id="home" href="#">‹ Home</a><span id="lvl"></span></header>
+  <h1><b>Tens</b> &amp; Ones</h1>
+  <p id="q" aria-live="polite"></p>
+  <button id="say">🔊 Listen</button>
+  <div id="stage"></div>
+  <div id="ctl"></div>
+  <p id="fb" role="status"></p>
+  <div id="choices"></div>
+  <div id="stars" role="img"></div>
+  <p class="tag">Free math games for kids. No ads, ever.</p>
+</main>
+<script>
+const HOME_URL='index.html';
+const $=s=>document.querySelector(s),R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const pl=(v,a,b)=>v+' '+(v===1?a:b);
+const NAMES=['Mia','Leo','Ava','Sam','Zoe','Max'],TITLES=['Build it','Count it','Story time'];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=1,n=0,busy=false,touched=false;
+try{L=Math.min(3,Math.max(1,+localStorage.getItem('to-level')||1))}catch(e){}
+$('#home').href=HOME_URL;
+addEventListener('pointerdown',()=>{touched=true},{once:true});
+
+function matHTML(t,o){
+  return '<div class="z"><div class="tz">'+'<i class="rod"></i>'.repeat(t)+'</div><small>Tens</small></div><div class="z"><div class="oz">'+'<i class="one"></i>'.repeat(o)+'</div><small>Ones</small></div>';
+}
+function mat(t,o,label){
+  const g=document.createElement('div'),m=document.createElement('div');
+  g.className='grp';m.className='mat';m.innerHTML=matHTML(t,o);g.append(m);
+  if(label){const s=document.createElement('small');s.textContent=label;g.prepend(s)}
+  return g;
+}
+function fb(m,good){const f=$('#fb');f.textContent=m;f.className=good?'good':m?'bad':''}
+function hud(){
+  $('#lvl').textContent='Level '+L+' of 3: '+TITLES[L-1];
+  $('#stars').textContent='★'.repeat(n)+'☆'.repeat(5-n);
+  $('#stars').setAttribute('aria-label',n+' of 5 stars');
+}
+function speak(t){
+  if(!('speechSynthesis' in window))return;
+  speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.rate=.85;speechSynthesis.speak(u);
+}
+function good(msg){
+  busy=true;n++;const up=n>=5;
+  if(up)msg+=L<3?' Level up!':' You are a place value star!';
+  fb(msg,1);hud();
+  setTimeout(()=>{if(up){n=0;if(L<3){L++;try{localStorage.setItem('to-level',L)}catch(e){}}}next()},up?2600:2100);
+}
+function choices(ans,swap,hint,okMsg){
+  const pool=[ans+1,ans-1,ans+10,ans-10];
+  if(swap&&swap!==ans)pool.unshift(swap);
+  const wrong=[];for(const v of pool)if(v>0&&v!==ans&&!wrong.includes(v)&&wrong.length<3)wrong.push(v);
+  const box=$('#choices');
+  sh([ans,...wrong]).forEach(v=>{
+    const b=document.createElement('button');b.className='opt';b.textContent=v;
+    b.onclick=()=>{
+      if(busy)return;
+      if(v===ans){b.classList.add('ok');good(okMsg)}
+      else{b.disabled=true;if(!calm)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});fb(hint,0)}
+    };
+    box.append(b);
+  });
+}
+function next(){
+  busy=false;fb('');hud();
+  ['#stage','#choices','#ctl'].forEach(s=>$(s).textContent='');
+  if(L===1)round1();else if(L===2)round2();else round3();
+}
+function round1(){
+  const T=R(11,29),stage=$('#stage'),ctl=$('#ctl');
+  let hist=[];
+  $('#q').textContent='Build the number '+T+' with tens and ones.';
+  stage.style.setProperty('--u','16px');
+  const m=document.createElement('div');m.className='mat';
+  const cnt=document.createElement('p');cnt.id='cnt';stage.append(m,cnt);
+  const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='ctl '+cls;b.textContent=txt;b.onclick=()=>{if(!busy)fn()};ctl.append(b);return b};
+  const counts=()=>{const t=hist.filter(x=>x==='T').length;return[t,hist.length-t]};
+  let bt,bo;
+  const draw=()=>{
+    const[t,o]=counts();m.innerHTML=matHTML(t,o);
+    cnt.textContent=pl(t,'ten','tens')+' and '+pl(o,'one','ones');
+    bt.disabled=t>=9;bo.disabled=o>=19;
+  };
+  bt=mkb('+ 10','t',()=>{hist.push('T');draw()});
+  bo=mkb('+ 1','o',()=>{hist.push('O');draw()});
+  mkb('Undo','',()=>{hist.pop();draw()});
+  mkb('Clear','',()=>{hist=[];draw()});
+  mkb('Check','main',()=>{
+    const[t,o]=counts(),tot=t*10+o;
+    if(tot===T){
+      if(t===Math.floor(T/10)&&o===T%10)good(T+' is '+pl(t,'ten','tens')+' and '+pl(o,'one','ones')+'!');
+      else fb('That makes '+T+', but 10 ones can trade for 1 ten. Try using fewer ones.',0);
+    }else fb(tot<T?'Not enough yet. Keep building!':'That is too many. Take some away.',0);
+  });
+  draw();
+  if(touched)speak($('#q').textContent);
+}
+function round2(){
+  const t=R(1,5),o=R(0,9),ans=t*10+o;
+  $('#stage').style.setProperty('--u','14px');
+  $('#stage').append(mat(t,o));
+  $('#q').textContent='How many blocks are there in all?';
+  choices(ans,o>0?o*10+t:0,'Not quite. Count the tens first, then add the ones.',pl(t,'ten','tens')+' and '+pl(o,'one','ones')+' make '+ans+'!');
+}
+function round3(){
+  const t1=R(1,4),o1=R(1,4),t2=R(1,4),o2=R(1,4),ans=(t1+t2)*10+o1+o2,nm=NAMES[R(0,5)];
+  const story=R(0,1)?nm+' has '+pl(t1,'ten','tens')+' and '+pl(o1,'one','ones')+'. Then '+nm+' finds '+t2+' more '+(t2===1?'ten':'tens')+' and '+o2+' more '+(o2===1?'one':'ones')+'. How many blocks does '+nm+' have now?'
+    :nm+' builds a tower with '+pl(t1,'ten-rod','ten-rods')+' and '+pl(o1,'single cube','single cubes')+'. Then '+nm+' adds '+t2+' more '+(t2===1?'ten-rod':'ten-rods')+' and '+o2+' more '+(o2===1?'cube':'cubes')+'. How many cubes are in the tower now?';
+  const stage=$('#stage'),row=document.createElement('div');
+  row.className='row';stage.style.setProperty('--u','10px');
+  row.append(mat(t1,o1,'At first'),mat(t2,o2,'Added'));stage.append(row);
+  $('#q').textContent=story;
+  choices(ans,(o1+o2)*10+t1+t2,'Not quite. Add the tens together, then add the ones together.',(t1+t2)+' tens and '+(o1+o2)+' ones make '+ans+'!');
+  if(touched)speak(story);
+}
+if('speechSynthesis' in window)$('#say').onclick=()=>speak($('#q').textContent);
+else $('#say').hidden=true;
+next();
+</script>
+</body>
+</html>

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shape Snap</title>
+<meta name="claude:search" content="Shape Snap is a free, ad-free shape puzzle game for kindergarten through 2nd grade. Kids match a colored shape to its dashed outline, pick the shape's name, then count how many sides it has, with numbered sides revealed after each answer. Eight shapes across two levels, optional read-aloud, chunky colorful look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;--good:#12805A;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--good:#5BE0A8;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--good:#5BE0A8;color-scheme:dark}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100%;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+main{max-width:560px;margin:0 auto;padding:14px;display:flex;flex-direction:column;align-items:center;text-align:center}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+header{width:100%;display:flex;justify-content:space-between;align-items:center;font-weight:600}
+header a,#say{text-decoration:none;background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 12px;cursor:pointer;font-weight:600}
+h1{margin:6px 0 0;font-size:2.2rem}
+h1 b{color:var(--hl)}
+.pips{margin:6px 0}
+.pips span{display:inline-block;padding:3px 10px;margin:2px;border-radius:99px;border:2px solid var(--line);font-size:.9rem;color:var(--muted)}
+.pips .on{background:var(--hl);border-color:var(--hl);color:var(--on-hl);font-weight:600}
+#q{font-size:clamp(1.3rem,5.5vw,1.8rem);font-weight:600;margin:8px 0 4px}
+#stage svg{width:min(50vw,190px);height:auto;display:block;margin:6px auto;transition:transform .3s}
+svg .bd{fill:#1B1740}
+svg .bt{fill:#fff;font:700 9px sans-serif}
+svg.fill polygon,svg.fill ellipse,svg.fill circle:not(.bd){fill:var(--c);stroke:#1B1740;stroke-width:3;stroke-linejoin:round}
+svg.out polygon,svg.out ellipse,svg.out circle{fill:none;stroke:var(--ink);stroke-width:3;stroke-dasharray:6 5;stroke-linejoin:round}
+#fb{min-height:2.8em;font-weight:600;margin:4px 0}
+#fb.good{color:var(--good)}#fb.bad{color:var(--hl)}
+#choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:6px 0 12px}
+.opt{background:var(--card);border:3px solid var(--line);border-radius:18px;min-width:96px;min-height:96px;padding:8px;cursor:pointer;font-weight:700;font-size:1.5rem;color:var(--ink);box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;transition:transform .15s}
+.opt svg{width:76px;height:76px}
+.opt:hover:not(:disabled){transform:translateY(-4px)}
+.opt:disabled{opacity:.3;cursor:default}
+.opt.ok{opacity:1;border-color:var(--good)}
+#stars{font-size:1.8rem;color:var(--hl);letter-spacing:4px}
+.tag{color:var(--muted);font-size:.9rem;margin-top:14px}
+@media (prefers-reduced-motion:reduce){.opt,#stage svg{transition:none}}
+</style>
+</head>
+<body>
+<main>
+  <header><a id="home" href="#">‹ Home</a><span id="lvl"></span></header>
+  <h1><b>Shape</b> Snap</h1>
+  <div class="pips" id="pips"></div>
+  <p id="q" aria-live="polite"></p>
+  <button id="say">🔊 Listen</button>
+  <div id="stage"></div>
+  <p id="fb" role="status"></p>
+  <div id="choices"></div>
+  <div id="stars" role="img"></div>
+  <p class="tag">Free math games for kids. No ads, ever.</p>
+</main>
+<script>
+const HOME_URL='index.html';
+const $=s=>document.querySelector(s),R=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const sh=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const ngon=(n,r,rot)=>Array.from({length:n},(_,i)=>{const a=(rot+i*360/n)*Math.PI/180;return[50+r*Math.cos(a),50+r*Math.sin(a)]});
+const S={
+  circle:{n:'circle',c:'#FF7B72',curve:'<circle cx="50" cy="50" r="40"/>'},
+  square:{n:'square',c:'#FFC93C',pts:[[15,15],[85,15],[85,85],[15,85]]},
+  triangle:{n:'triangle',c:'#38C9B8',pts:[[50,10],[90,82],[10,82]]},
+  rectangle:{n:'rectangle',c:'#9C8CFF',pts:[[6,26],[94,26],[94,74],[6,74]]},
+  pentagon:{n:'pentagon',c:'#FF9F5B',pts:ngon(5,44,-90)},
+  hexagon:{n:'hexagon',c:'#6EC1FF',pts:ngon(6,44,0)},
+  oval:{n:'oval',c:'#FF8FC8',curve:'<ellipse cx="50" cy="50" rx="44" ry="28"/>'},
+  diamond:{n:'diamond',c:'#7ED957',pts:[[50,8],[90,50],[50,92],[10,50]]}
+};
+const POOL=[['circle','square','triangle','rectangle'],Object.keys(S)];
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let L=1,st={k:'',step:0,n:0},busy=false;
+try{L=Math.min(2,Math.max(1,+localStorage.getItem('ss-level')||1))}catch(e){}
+$('#home').href=HOME_URL;
+
+function svg(k,cls,bd){
+  const s=S[k];
+  let g=s.pts?'<polygon points="'+s.pts.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' ')+'"/>':s.curve,b='';
+  if(bd&&s.pts)b=s.pts.map((p,i)=>{const q=s.pts[(i+1)%s.pts.length],x=((p[0]+q[0])/2).toFixed(1),y=(p[1]+q[1])/2;return '<circle cx="'+x+'" cy="'+y.toFixed(1)+'" r="8" class="bd"/><text x="'+x+'" y="'+(y+3.5).toFixed(1)+'" text-anchor="middle" class="bt">'+(i+1)+'</text>'}).join('');
+  return '<svg viewBox="0 0 100 100" class="'+cls+'" style="--c:'+s.c+'" aria-hidden="true">'+g+b+'</svg>';
+}
+const sides=k=>S[k].pts?S[k].pts.length:0;
+function pick(){return sh(POOL[L-1].filter(x=>x!==st.k))[0]}
+function fb(m,good){const f=$('#fb');f.textContent=m;f.className=good?'good':m?'bad':''}
+function hud(){
+  $('#lvl').textContent='Level '+L+' of 2';
+  $('#stars').textContent='★'.repeat(st.n)+'☆'.repeat(5-st.n);
+  $('#stars').setAttribute('aria-label',st.n+' of 5 shapes done');
+  $('#pips').innerHTML=['Match','Name','Count sides'].map((t,i)=>'<span class="'+(i===st.step?'on':'')+'">'+t+'</span>').join('');
+}
+function mk(html,label,ok,onGood,badMsg){
+  const b=document.createElement('button');b.className='opt';
+  if(html)b.innerHTML=html;else b.textContent=label;
+  if(html)b.setAttribute('aria-label','Outline option');
+  b.onclick=()=>{
+    if(busy)return;
+    if(ok){b.classList.add('ok');onGood(b)}
+    else{
+      b.disabled=true;
+      if(!calm)b.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}],{duration:250});
+      fb(badMsg,0);
+    }
+  };
+  return b;
+}
+function render(){
+  busy=false;fb('');hud();
+  const k=st.k,s=S[k],stage=$('#stage'),box=$('#choices'),nm=s.n;
+  box.textContent='';
+  stage.innerHTML=svg(k,'fill');
+  if(st.step===0&&L>1)stage.firstChild.style.transform='rotate('+R(-25,25)+'deg)';
+  let q;
+  if(st.step===0){
+    q='Which outline fits this shape?';
+    sh([k,...sh(POOL[L-1].filter(x=>x!==k)).slice(0,2)]).forEach(x=>{
+      box.append(mk(svg(x,'out'),'',x===k,b=>{b.querySelector('svg').setAttribute('class','fill');good('It fits!')},'Not that one. Look at the corners and edges.'));
+    });
+  }else if(st.step===1){
+    q='What is this shape called?';
+    sh([k,...sh(POOL[L-1].filter(x=>x!==k)).slice(0,2)]).forEach(x=>{
+      box.append(mk('',S[x].n,x===k,()=>good('Yes, it is a '+nm+'!'),'Not quite. Try another word.'));
+    });
+  }else{
+    q='How many straight sides does this '+nm+' have?';
+    const a=sides(k),pool=[0,3,4,5,6].filter(v=>v!==a);
+    sh([a,...sh(pool).slice(0,3)]).forEach(v=>{
+      box.append(mk('',String(v),v===a,()=>{
+        stage.innerHTML=svg(k,'fill',true);
+        good(a?'A '+nm+' has '+a+' sides!':'A '+nm+' is curved, so it has 0 straight sides.');
+      },'Not quite. Count each straight side.'));
+    });
+  }
+  $('#q').textContent=q;
+}
+function good(msg){
+  busy=true;let up=false;
+  if(st.step===2){
+    st.n++;up=st.n>=5;
+    if(up)msg+=L<2?' Level up! New shapes!':' You are a shape master!';
+  }
+  fb(msg,1);hud();
+  setTimeout(()=>{
+    if(up){st.n=0;if(L<2){L=2;try{localStorage.setItem('ss-level',L)}catch(e){}}}
+    st.step=(st.step+1)%3;
+    if(st.step===0)st.k=pick();
+    render();
+  },st.step===2?2600:1700);
+}
+if('speechSynthesis' in window){
+  $('#say').onclick=()=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance($('#q').textContent);u.rate=.85;speechSynthesis.speak(u)};
+}else $('#say').hidden=true;
+st.k=sh(POOL[L-1])[0];render();
+</script>
+</body>
+</html>
