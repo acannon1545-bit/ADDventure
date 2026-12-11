@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Trailblazer Quest</title>
+<meta name="claude:search" content="Trailblazer Quest is a free math adventure for grades 3 to 5 with five games in one. Math City Builder: earn bricks with multiplication, check area and budgets with addition and subtraction, unlock special buildings with fractions and finish city missions. Mystery Mansion: solve number patterns, division, fractions and decimals to open doors and crack a secret vault code. Restaurant Rush: multiply, divide, work with fractions, bills and change. Wild Safari Math: unlock habitats with multiplication and meet 12 animals using division, distance, area, perimeter and shapes. Space Station Survival: a timed mission using fuel, food, fractions and distance.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;--ok:#1f9d55;--bad:#d6334a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--ok:#5fe39a;--bad:#ff8497;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--ok:#5fe39a;--bad:#ff8497;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--hl);outline-offset:3px}
+.wrap{max-width:660px;margin:0 auto;padding:12px 14px 30px;text-align:center}
+header{display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:clamp(1.6rem,6.5vw,2.4rem)}
+.home,.act{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 14px;text-decoration:none;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.act.go{background:var(--hl);color:var(--on-hl);border-color:var(--ink)}
+.act:disabled{opacity:.5;cursor:not-allowed}
+.top{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-weight:700}
+h2{margin:6px 0}.sub{color:var(--muted);margin:6px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 8px;cursor:pointer;box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;gap:4px;align-items:center;color:var(--ink)}
+.card:hover{transform:translateY(-3px)}
+.card span{font-size:2.4rem;line-height:1}.card b{font-size:1.1rem}.card small{color:var(--muted);line-height:1.2}
+.res{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-weight:700;font-size:1.1rem;margin:6px 0}
+.res span{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:4px 12px}
+.mis{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px;font-weight:700;margin:6px 0}
+#grid{display:grid;gap:4px;max-width:520px;margin:8px auto}
+.cell{aspect-ratio:1;border-radius:10px;border:2px solid var(--line);background:#bfe8a0;font-size:1.25rem;padding:0;cursor:pointer;min-width:0;color:var(--ink);line-height:1}
+.cell.vs{outline:3px dashed var(--hl);outline-offset:-3px;background:#dff5c9}
+.shop2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:8px 0}
+.shop2 button{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px;font-weight:600;cursor:pointer;min-height:44px;line-height:1.3;color:var(--ink)}
+.shop2 button.go{background:var(--hl);color:var(--on-hl)}
+.shop2 button:disabled{opacity:.5;cursor:not-allowed}
+.shop2 small{font-weight:400}
+.up{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:8px;line-height:1.3}.up.owned{outline:3px solid var(--ok)}
+.bar2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.qcard{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px 12px;margin:6px 0}
+.qp{font-size:clamp(1.15rem,4.4vw,1.5rem);font-weight:700;margin:4px 0}
+.vis{font-size:1.4rem;margin:4px 0}
+.ar div{font-size:1.5rem;line-height:1.2}
+.codebox{display:flex;gap:8px;justify-content:center;margin:6px 0}
+.codebox span{width:46px;height:54px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;font-size:1.7rem;font-weight:700}
+.os{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:8px 0}
+.o{background:var(--card);border:3px solid var(--line);border-radius:16px;min-height:58px;padding:6px;font-size:1.4rem;font-weight:700;cursor:pointer;box-shadow:0 5px 0 var(--line);color:var(--ink)}
+.o:disabled{cursor:default}
+.o.ok{background:var(--ok);color:#fff;border-color:var(--ok)}.o.no{background:var(--bad);color:#fff;border-color:var(--bad)}
+.fb{min-height:1.4em;font-weight:700;font-size:1.1rem;margin:4px 0}
+.doors,.habs{display:grid;gap:8px;margin:8px 0}
+.doors{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
+.habs{grid-template-columns:1fr 1fr}
+.door,.hab{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink)}
+.door span,.hab span{font-size:2rem}.door b,.hab b{font-size:1rem}
+.door small,.hab small{color:var(--muted);line-height:1.2}
+.door.done,.hab.done{outline:3px solid var(--ok)}
+.door:disabled,.hab:disabled{cursor:not-allowed}
+.door.done:disabled{opacity:1}
+.door.lock:disabled,.hab.lock:disabled{opacity:.55}
+.clues{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px 12px;text-align:left;margin:8px 0}
+.decor{font-size:2rem;min-height:2.6rem;letter-spacing:4px}
+.clock{font-size:1.5rem;font-weight:700;margin:4px}
+.bar{display:flex;align-items:center;gap:8px;margin:6px 0;font-weight:700}
+.bar span{width:105px;text-align:left}.bar b{width:46px;text-align:right}
+.bg{flex:1;height:18px;background:var(--card);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.bg i{display:block;height:100%;background:var(--ok);transition:width .3s}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:30px;font-weight:700;z-index:60;max-width:92vw}
+.fall{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:55}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><a class="home" href="index.html">← Home</a><h1>Trailblazer Quest 🧭</h1></header>
+  <div id="app"></div>
+</main>
+<div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>[...a].sort(()=>Math.random()-.5),app=$('#app');
+const money=c=>'$'+(c/100).toFixed(2);
+let S={stars:0,city:null,mansion:0,rest:null,safari:null,space:0};
+try{Object.assign(S,JSON.parse(localStorage.getItem('trail')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('trail',JSON.stringify(S))}catch(e){}};
+let RUN=0,BUSY=false,SEL=null;
+const hud=()=>{const e=$('#hudr');if(e)e.textContent='⭐ '+S.stars};
+const gain=n=>{S.stars+=n;save();hud()};
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2300)}
+function party(){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fall';s.textContent=pick(['⭐','✨','🎉','🏆','🌟','🎈']);s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2600)}}
+function shell(inner){RUN++;BUSY=false;app.innerHTML=`<div class="top"><button class="act" id="bk">← Menu</button><span id="hudr"></span></div>${inner}`;$('#bk').onclick=menu;hud()}
+// ---------- answer helpers
+function nums(a,sp){const s=new Set([a]),d=sp||[-3,-2,-1,1,2,3,-5,5,-10,10];let t=0;while(s.size<4&&t++<400){const x=a+pick(d);if(x>=0)s.add(x)}return shuf([...s]).map(x=>({h:String(x),ok:x===a}))}
+function strs(ans,wr){const A=String(ans),w=[...new Set(wr.map(String))].filter(x=>x!==A).slice(0,3);return shuf([A,...w]).map(h=>({h,ok:h===A}))}
+const moO=t=>strs(money(t),[money(t+100),money(t+50),money(t+250)]);
+// one question at a time: resolves true only on the right answer; wrong answers can be retried
+function ask(box,q,onWrong){return new Promise(res=>{box.innerHTML=`<div class="qcard"><p class="qp">${q.p}</p>${q.v?`<div class="vis">${q.v}</div>`:''}<div class="os"></div><p class="fb"></p></div>`;const os=box.querySelector('.os'),fb=box.querySelector('.fb');q.o.forEach(x=>{const k=document.createElement('button');k.className='o';k.innerHTML=x.h;k.onclick=()=>{if(k.disabled)return;if(x.ok){k.classList.add('ok');[...os.children].forEach(y=>y.disabled=true);fb.textContent='✅ Correct!';setTimeout(()=>res(true),650)}else{k.classList.add('no');k.disabled=true;fb.textContent='Not quite, try again! 💪';onWrong&&onWrong()}};os.append(k)})})}
+// ---------- hub
+const CARDS=[['city','🏙️','Math City Builder','Earn bricks, plan buildings and grow your city.'],['mansion','🕵️','Mystery Mansion','Solve room puzzles and crack the vault code.'],['rest','🍕','Restaurant Rush','Serve customers with fractions, money and change.'],['safari','🦁','Wild Safari Math','Open habitats and meet 12 animals.'],['space','🚀','Space Station Survival','Keep the crew alive before time runs out.']];
+const VIEWS={city:()=>cityView(),mansion:()=>mansionView(),rest:()=>restView(),safari:()=>safariView(),space:()=>spaceView()};
+function menu(){RUN++;BUSY=false;SEL=null;app.innerHTML=`<div class="top"><span></span><span id="hudr"></span></div><p class="sub">Five math games for grades 3–5. Pick your adventure!</p><div class="cards">${CARDS.map(c=>`<button class="card" data-g="${c[0]}"><span>${c[1]}</span><b>${c[2]}</b><small>${c[3]}</small></button>`).join('')}</div>`;hud();document.querySelectorAll('.card').forEach(b=>b.onclick=()=>VIEWS[b.dataset.g]())}
+// =====================================================
+// 1. MATH CITY BUILDER
+// =====================================================
+const BLD=[{n:'House',e:'🏠',w:2,h:2,cost:20,br:4,c:'#ffb3a7'},{n:'Shop',e:'🏪',w:3,h:1,cost:30,br:6,c:'#b7d8ff'},{n:'Park',e:'🌳',w:2,h:3,cost:15,br:2,c:'#a9e89a'},{n:'Tower',e:'🏢',w:1,h:3,cost:40,br:8,c:'#d7b8ff'},{n:'Stadium',e:'🏟️',w:3,h:2,cost:60,br:12,c:'#ffd27a'}];
+const MIS=[{t:'Build 2 houses 🏠',ok:c=>cntB(c,0)>=2,rw:40,g:'r'},{t:'Build a park 🌳',ok:c=>cntB(c,2)>=1,rw:40,g:'c'},{t:'Build a shop and a tower 🏪🏢',ok:c=>cntB(c,1)>=1&&cntB(c,3)>=1,rw:50,g:'r'},{t:'Build a stadium 🏟️',ok:c=>cntB(c,4)>=1,rw:80,g:'c'}];
+const FR=[{u:'Tower',p:'🔓 Unlock the Tower! What is <u>3/4</u> of 12?',a:9},{u:'Stadium',p:'🔓 Unlock the Stadium! What is <u>2/3</u> of 18?',a:12}];
+const newCity=()=>({g:Array.from({length:4},()=>Array(5).fill(null)),br:0,co:60,m:0,u:0});
+const cntB=(c,b)=>c.g.flat().filter(x=>x&&x.o&&x.b===b).length;
+const fits=(c,r,k,b)=>{const B=BLD[b];if(r+B.h>c.g.length||k+B.w>c.g[0].length)return false;for(let i=0;i<B.h;i++)for(let j=0;j<B.w;j++)if(c.g[r+i][k+j])return false;return true};
+const areaVis=B=>`<div class="ar">${Array.from({length:B.h},()=>`<div>${'🟩'.repeat(B.w)}</div>`).join('')}</div>`;
+const pileVis=(a,b)=>Array.from({length:a},()=>`<div>${'🧱'.repeat(b)}</div>`).join('');
+function cityView(){if(!S.city)S.city=newCity();const c=S.city,cols=c.g[0].length;
+ shell(`<h2>🏙️ Math City Builder</h2>
+ <div class="res"><span>🧱 ${c.br} bricks</span><span>💰 ${c.co} coins</span></div>
+ <div class="mis">${c.m<MIS.length?'🎯 Mission: '+MIS[c.m].t:'🏆 All missions done! Keep building!'}</div>
+ <div id="qbox"></div>
+ <div id="grid" style="grid-template-columns:repeat(${cols},1fr)">${c.g.map((row,r)=>row.map((x,k)=>{const sp=SEL!==null&&fits(c,r,k,SEL);const st=x?` style="background:${BLD[x.b].c}"`:'';return `<button class="cell${sp?' vs':''}" data-r="${r}" data-k="${k}"${st} aria-label="Row ${r+1}, column ${k+1}">${x&&x.o?BLD[x.b].e:''}</button>`}).join('')).join('')}</div>
+ <div class="shop2">${BLD.map((b,i)=>{const lk=(i==3&&c.u<1)||(i==4&&c.u<2);return `<button class="${SEL===i?'act go':'act'}" data-b="${i}"${lk?' disabled':''}>${b.e} ${b.n}<br><small>${b.w}×${b.h} · ${b.cost}💰 · ${b.br}🧱${lk?' 🔒':''}</small></button>`}).join('')}</div>
+ <div class="bar2"><button id="shift" class="act go">⛏️ Work a shift</button>${c.u<2?'<button id="frc" class="act">🔓 Fraction challenge</button>':''}</div>
+ <p class="fb">${SEL!==null?`Tap a glowing spot for the ${BLD[SEL].n}. Tap the building again to cancel.`:'Pick a building, then tap the city to build!'}</p>`);
+ document.querySelectorAll('.cell').forEach(b=>b.onclick=()=>cellTap(+b.dataset.r,+b.dataset.k));
+ document.querySelectorAll('.shop2 button').forEach(b=>b.onclick=()=>pickB(+b.dataset.b));
+ $('#shift').onclick=workShift;const f=$('#frc');if(f)f.onclick=fracChallenge}
+function pickB(i){if(BUSY)return;const c=S.city,B=BLD[i];
+ if((i==3&&c.u<1)||(i==4&&c.u<2)){toast('🔒 Solve a fraction challenge to unlock this!');return}
+ if(SEL===i){SEL=null;cityView();return}
+ if(c.co<B.cost||c.br<B.br){toast(`Not yet! The ${B.n} needs ${B.cost} coins and ${B.br} bricks.`);return}
+ SEL=i;cityView();toast(`Tap a glowing spot for the ${B.n}!`)}
+function cellTap(r,k){if(BUSY)return;const c=S.city;
+ if(SEL===null){const x=c.g[r][k];if(x&&x.o)toast(`Your ${BLD[x.b].n} ✨`);return}
+ if(!fits(c,r,k,SEL)){toast("That doesn't fit there! Look for the glowing spots.");return}
+ placeFlow(r,k,SEL)}
+async function placeFlow(r,k,i){const id=RUN,c=S.city,B=BLD[i];
+ if(c.co<B.cost||c.br<B.br){toast('Not enough coins or bricks yet!');return}
+ BUSY=true;const box=$('#qbox');
+ await ask(box,{p:`📐 Area check: the ${B.n} is <u>${B.w} squares wide</u> and <u>${B.h} squares tall</u>. How many squares will it cover?`,v:areaVis(B),o:nums(B.w*B.h)});
+ if(id!==RUN)return;
+ await ask(box,{p:`💰 Budget check: you have <u>${c.co} coins</u>. The ${B.n} costs <u>${B.cost} coins</u>. How many coins will be left?`,v:'',o:nums(c.co-B.cost)});
+ if(id!==RUN)return;
+ c.co-=B.cost;c.br-=B.br;for(let y=0;y<B.h;y++)for(let x=0;x<B.w;x++)c.g[r+y][k+x]={b:i,o:!(x||y)};
+ SEL=null;const n=checkMissions(c);save();BUSY=false;cityView();
+ toast(n?'🏆 Mission complete! Your city grows!':`🎉 ${B.n} built!`);if(n)party()}
+function checkMissions(c){let n=0;while(c.m<MIS.length&&MIS[c.m].ok(c)){const M=MIS[c.m];c.co+=M.rw;if(M.g=='r')c.g.push(Array(c.g[0].length).fill(null));else c.g.forEach(row=>row.push(null));c.m++;n++}return n}
+async function workShift(){if(BUSY)return;BUSY=true;const id=RUN,c=S.city,a=2+R(5),b=2+R(5);
+ await ask($('#qbox'),{p:`⛏️ Work shift! The crew stacked <u>${a} piles</u> with <u>${b} bricks</u> in each pile. How many bricks is that?`,v:pileVis(a,b),o:nums(a*b)});
+ if(id!==RUN)return;c.br+=a*b;save();BUSY=false;cityView();toast(`🧱 +${a*b} bricks!`)}
+async function fracChallenge(){if(BUSY)return;BUSY=true;const id=RUN,c=S.city,F=FR[c.u];
+ await ask($('#qbox'),{p:F.p,v:'',o:nums(F.a)});
+ if(id!==RUN)return;c.u++;save();BUSY=false;cityView();toast(`🔓 The ${F.u} is unlocked!`);party()}
+// =====================================================
+// 2. MYSTERY MANSION
+// =====================================================
+const ROOMS=[{n:'Library',e:'📚',obj:'📜 old map'},{n:'Kitchen',e:'🍳',obj:'🔑 silver key'},{n:'Gallery',e:'🖼️',obj:'💎 sparkly gem'},{n:'Attic',e:'🪜',obj:'🗝️ golden key'},{n:'Vault',e:'🔐',obj:'👑 treasure crown'}];
+const codeVis=d=>`<div class="codebox">${[0,1,2,3].map(j=>`<span>${d[j]||'_'}</span>`).join('')}</div>`;
+function roomQ(i){
+ if(i==0){const st=pick([2,3,4,5,6]),a=2+R(10),s=[0,1,2,3].map(k=>a+k*st);return{p:`📚 Library: what comes next in the number pattern?<br><u>${s.join(', ')}, ?</u>`,v:'',o:nums(a+4*st,[-st,st,-1,1,-2,2])}}
+ if(i==1){const b=2+R(7),q=3+R(9);return{p:`🍳 Kitchen: Chef Mo packs <u>${b*q} cookies</u> into <u>${b} equal boxes</u>. How many cookies go in each box?`,v:'🍪',o:nums(q,[-2,-1,1,2,3,-3])}}
+ if(i==2){const d=pick([4,6,8,10]),a=1+R(d-2),b=1+R(d-1-a);return{p:`🖼️ Gallery: what is <u>${a}/${d} + ${b}/${d}</u>?`,v:'',o:strs(`${a+b}/${d}`,[`${a+b}/${d*2}`,`${a}/${d}`,`${b}/${d}`,`${a+b+1}/${d}`])}}
+ const a=pick([25,30,35,40,45,50,55,60,65]),b=pick([10,15,20,25,30,35,40]),s=a+b;
+ return{p:`🪜 Attic: what is <u>${money(a)} + ${money(b)}</u>?`,v:'',o:strs(money(s),[money(s+10),money(s-5),money(s+100)])}}
+function mansionView(){const m=S.mansion;
+ shell(`<h2>🕵️ Mystery Mansion</h2>
+ <p class="sub">${m>=5?'🎉 The mystery is solved!':'Solve each room to open the next door.'}</p>
+ <div class="doors">${ROOMS.map((r,i)=>{const st=i<m?'done':i==m?'open':'lock';return `<button class="door ${st}" data-i="${i}"${st=='open'?'':' disabled'}><span>${st=='lock'?'🔒':st=='done'?'✅':r.e}</span><b>${r.n}</b><small>${st=='open'?'Tap to enter':st=='done'?'Solved':'Locked'}</small></button>`}).join('')}</div>
+ <div id="qbox"></div>
+ ${m?`<div class="clues"><b>🗝️ Found:</b> ${ROOMS.slice(0,m).map(r=>r.obj).join(' · ')}${m>=5?'<p>🕵️ The thief was the <b>Gummy Bear Bandit</b> 🐻!</p>':''}</div>`:''}`);
+ const d=$('.door.open');if(d)d.onclick=()=>roomPlay(m)}
+async function roomPlay(i){if(BUSY||i!=S.mansion)return;BUSY=true;const id=RUN;
+ if(i==4)await vault(id);else await ask($('#qbox'),roomQ(i));
+ if(id!==RUN)return;
+ S.mansion=i+1;gain(i==4?3:1);BUSY=false;mansionView();toast(`${ROOMS[i].obj} found!`);if(i==4)party()}
+async function vault(id){const box=$('#qbox'),digs=[];
+ for(let k=0;k<4;k++){const a=3+R(7),b=3+R(9),p=a*b;
+  await ask(box,{p:`🔐 Lock ${k+1} of 4: <u>${a} × ${b}</u> = ?<br><small>Use the LAST digit of the answer as a code number.</small>`,v:codeVis(digs),o:nums(p)});
+  if(id!==RUN)return;digs.push(String(p%10))}
+ const code=digs.join(''),wr=new Set();
+ while(wr.size<3){const arr=code.split(''),j=R(4);arr[j]=String((+arr[j]+1+R(9))%10);const w=arr.join('');if(w!==code)wr.add(w)}
+ await ask(box,{p:'🗝️ Four codes are written on the vault door. Which one opens it?',v:codeVis([]),o:strs(code,[...wr])});
+ if(id!==RUN)return}
+// =====================================================
+// 3. RESTAURANT RUSH
+// =====================================================
+const CUST=['🧒','👧','🧑','👵','🧔','👩'];
+const ORD=[
+ ()=>{const n=2+R(4),s=pick([6,8,10]);return{p:`A table orders <u>${n} pizzas</u> with <u>${s} slices</u> each. How many slices in all?`,v:'🍕'.repeat(n),o:nums(n*s)}},
+ ()=>{const k=1+R(3),nm=pick(['Mia','Leo','Ava','Sam']);return{p:`A pizza is cut into <u>8 equal slices</u>. ${nm} eats <u>${k}</u>. What fraction of the pizza is left?`,v:'🍕',o:strs(`${8-k}/8`,[`${k}/8`,`${k}/4`,`${8-k}/4`])}},
+ ()=>{const a=pick([2,3,4]),q=3+R(8);return{p:`Chef Sam shares <u>${a*q} fries</u> equally among <u>${a} tables</u>. How many fries for each table?`,v:'🍟',o:nums(q)}},
+ ()=>{const n=1+R(3),pb=pick([350,450,525,600]),ps=pick([125,150,200]);return{p:`${n} burger${n>1?'s':''} at ${money(pb)} each and 1 soda at ${money(ps)}. What is the total bill?`,v:'🍔',o:moO(n*pb+ps)}},
+ ()=>{const m=100*(5+R(15))+pick([25,50,75]),paid=m<1000?1000:m<2000?2000:5000;return{p:`A customer pays <u>${money(paid)}</u> for a <u>${money(m)}</u> meal. How much change?`,v:'💵',o:moO(paid-m)}}
+];
+const DEC=[{id:'plant',e:'🪴',n:'Plant',c:1000},{id:'hat',e:'👨‍🍳',n:'Chef hat',c:1200},{id:'neon',e:'💡',n:'Neon sign',c:2500},{id:'jukebox',e:'🎵',n:'Jukebox',c:4000}];
+function restView(){if(!S.rest)S.rest={cash:0,own:[],shifts:0};const Q=S.rest;
+ shell(`<h2>🍕 Restaurant Rush</h2>
+ <div class="res"><span>💵 ${money(Q.cash)}</span><span>🍽️ Shifts: ${Q.shifts}</span></div>
+ <div class="decor">${DEC.filter(d=>Q.own.includes(d.id)).map(d=>d.e).join(' ')||'🪑 An empty restaurant. Earn money to decorate it!'}</div>
+ <div id="qbox"><p class="sub">Serve 5 customers in a shift. Every correct order earns a tip!</p></div>
+ <button id="go" class="act go">🍳 Start a shift</button>
+ <div class="shop2">${DEC.map(d=>`<div class="up${Q.own.includes(d.id)?' owned':''}">${d.e} ${d.n}<br><small>${money(d.c)}${Q.own.includes(d.id)?' ✅':''}</small></div>`).join('')}</div>`);
+ $('#go').onclick=shift}
+async function shift(){if(BUSY)return;BUSY=true;const id=RUN,box=$('#qbox'),Q=S.rest;$('#go').hidden=true;let earn=0;
+ for(let i=0;i<5;i++){const q=pick(ORD)();q.p=`<b>${pick(CUST)} Customer ${i+1} of 5:</b> ${q.p}`;await ask(box,q);if(id!==RUN)return;const tip=200+R(3)*100;earn+=tip;gain(1)}
+ Q.cash+=earn;Q.shifts++;save();toast(`💵 Shift done! You earned ${money(earn)}.`);
+ const nx=DEC.find(d=>!Q.own.includes(d.id)&&d.c<=Q.cash);
+ if(nx){const left=Q.cash-nx.c;await ask(box,{p:`🛒 You have <u>${money(Q.cash)}</u>. A ${nx.e} ${nx.n} costs <u>${money(nx.c)}</u>. How much money will be left?`,v:'',o:moO(left)});if(id!==RUN)return;Q.cash=left;Q.own.push(nx.id);save();BUSY=false;restView();toast(`${nx.e} ${nx.n} added to your restaurant!`);party();return}
+ BUSY=false;restView()}
+// =====================================================
+// 4. WILD SAFARI MATH
+// =====================================================
+const HAB=[
+ {n:'Savanna',e:'🌾',an:[
+  {e:'🦁',n:'Lion',q:()=>{const k=3+R(5),d=4+R(4);return{p:`🦁 A lion eats <u>${k} kg</u> of meat each day. How many kg does it eat in <u>${d} days</u>?`,v:'',o:nums(k*d)}}},
+  {e:'🦓',n:'Zebra',q:()=>{const sp=pick([25,30,35,40]),h=2+R(3);return{p:`🦓 A zebra runs <u>${sp} miles</u> each hour. How far does it run in <u>${h} hours</u>?`,v:'',o:nums(sp*h,[-10,10,-5,5,-20,20])}}},
+  {e:'🦒',n:'Giraffe',q:()=>{const g=16+R(4),z=5+R(3);return{p:`🦒 A giraffe is <u>${g} feet</u> tall. A zebra is <u>${z} feet</u> tall. How many feet taller is the giraffe?`,v:'',o:nums(g-z)}}}]},
+ {n:'Jungle',e:'🌴',an:[
+  {e:'🐒',n:'Monkey',q:()=>{const q=3+R(7);return{p:`🐒 <u>${4*q} bananas</u> are shared equally by <u>4 monkeys</u>. How many bananas does each monkey get?`,v:'',o:nums(q)}}},
+  {e:'🐆',n:'Leopard',q:()=>({p:'🐆 A leopard spot is a circle. How many straight sides does a circle have?',v:'',o:strs('0',['1','3','4'])})},
+  {e:'🦜',n:'Parrot',q:()=>({p:'🦜 Which shape has <u>4 equal sides</u> and <u>4 square corners</u>?',v:'',o:strs('square',['rectangle','triangle','hexagon'])})}]},
+ {n:'River',e:'🏞️',an:[
+  {e:'🦛',n:'Hippo',q:()=>{const h=2000+250*R(5),c=300+50*R(4);return{p:`🦛 A hippo weighs <u>${h} kg</u>. A crocodile weighs <u>${c} kg</u>. How many kg heavier is the hippo?`,v:'',o:nums(h-c,[-100,100,-50,50,-250,250])}}},
+  {e:'🐊',n:'Crocodile',q:()=>{const k=1+R(3),t=4*(2+R(5));return{p:`🐊 The crocodile ate <u>${k}/4</u> of a <u>${t}-fish</u> feast. How many fish did it eat?`,v:'',o:nums(k*t/4)}}},
+  {e:'🦦',n:'Otter',q:()=>{const w=2+R(5),h=3+R(4);return{p:`🦦 The otter's pool is <u>${w} m</u> long and <u>${h} m</u> wide. What is its area in square meters?`,v:'',o:nums(w*h)}}}]},
+ {n:'Mountain',e:'⛰️',an:[
+  {e:'🐐',n:'Goat',q:()=>{const s=4+R(6);return{p:`🐐 A goat pen is a square with sides of <u>${s} m</u>. What is the distance around it (the perimeter)?`,v:'',o:nums(4*s,[-s,s,-2,2,-1,1])}}},
+  {e:'🐻',n:'Bear',q:()=>{const t=5*(3+R(8));return{p:`🐻 A bear eats <u>2/5</u> of its <u>${t} berries</u>. How many berries did it eat?`,v:'',o:nums(2*t/5)}}},
+  {e:'🦅',n:'Eagle',q:()=>{const sp=pick([40,50,60,70]),h=2+R(4);return{p:`🦅 An eagle flies <u>${sp*h} miles</u> in <u>${h} hours</u>. How many miles does it fly each hour?`,v:'',o:nums(sp)}}}]}
+];
+const gateQ=()=>{const a=6+R(4),b=6+R(4);return{p:`🔑 Open the gate! What is <u>${a} × ${b}</u>?`,v:'',o:nums(a*b)}};
+function safariView(){if(!S.safari)S.safari={open:0,got:[]};const F=S.safari,done=i=>HAB[i].an.every(a=>F.got.includes(a.n));
+ shell(`<h2>🦁 Wild Safari Math</h2><p class="sub">${F.got.length} of 12 animals in your journal. Open each habitat with its gate, then meet its animals!</p>
+ <div class="habs">${HAB.map((h,i)=>{const st=i<F.open?(done(i)?'done':'open'):(i==F.open&&(i==0||done(i-1))?'gate':'lock');const n=h.an.filter(a=>F.got.includes(a.n)).length;const tx=st=='lock'?'🔒 Finish the last habitat first':st=='gate'?'🔑 Open the gate':st=='done'?'✅ Complete':`${n} of 3 animals`;return `<button class="hab ${st}" data-i="${i}"${st=='lock'?' disabled':''}><span>${h.e}</span><b>${h.n}</b><small>${tx}</small></button>`}).join('')}</div>
+ <div class="clues"><b>📔 Animal journal:</b> ${HAB.flatMap(h=>h.an).map(a=>F.got.includes(a.n)?a.e:'❔').join(' ')}</div>`);
+ document.querySelectorAll('.hab').forEach(b=>b.onclick=()=>habPlay(+b.dataset.i))}
+function habPlay(i){const F=S.safari,H=HAB[i],on=i<F.open;
+ shell(`<h2>${H.e} ${H.n}</h2><p class="sub">${on?'Answer each animal’s math challenge to add it to your journal!':'Solve the gate to enter this habitat.'}</p>
+ <div class="doors">${H.an.map((a,k)=>{const g=F.got.includes(a.n);return `<button class="door ${g?'done':on?'open':'lock'}" data-k="${k}"${!on||g?' disabled':''}><span>${g?a.e:on?'❔':'🔒'}</span><b>${a.n}</b><small>${g?'✅ In journal':on?'Tap to meet':'Locked'}</small></button>`}).join('')}</div>
+ ${on?'':'<button id="gt" class="act go">🔑 Open the gate</button>'}
+ <div id="qbox"></div>
+ <button class="act" id="back2">🗺️ Back to the map</button>`);
+ $('#back2').onclick=safariView;const g=$('#gt');if(g)g.onclick=()=>openGate(i);
+ document.querySelectorAll('.door').forEach(b=>b.onclick=()=>meet(i,+b.dataset.k))}
+async function openGate(i){if(BUSY)return;BUSY=true;const id=RUN;const g=$('#gt');if(g)g.hidden=true;
+ await ask($('#qbox'),gateQ());if(id!==RUN)return;
+ S.safari.open=i+1;gain(1);BUSY=false;habPlay(i);toast(`🚪 ${HAB[i].n} gate opened!`)}
+async function meet(i,k){if(BUSY)return;BUSY=true;const id=RUN,A=HAB[i].an[k];
+ await ask($('#qbox'),A.q());if(id!==RUN)return;
+ S.safari.got.push(A.n);gain(2);BUSY=false;const full=HAB[i].an.every(a=>S.safari.got.includes(a.n));
+ habPlay(i);
+ toast(full?(i+1<HAB.length?`🎉 ${HAB[i].n} complete! Next up: ${HAB[i+1].n} (open its gate on the map)`:'🏆 Every animal met! You are the Safari Champion!'):`${A.e} ${A.n} joined your journal!`);
+ if(full)party()}
+// =====================================================
+// 5. SPACE STATION SURVIVAL
+// =====================================================
+const BN=['🫁 Oxygen','🔥 Fuel','🍱 Food'];
+const SPQ=[
+ ()=>{const n=1+R(5),m=1+R(8-n);return{p:`🫁 The oxygen tank is <u>${n}/8</u> full. You add <u>${m}/8</u> more. How full is it now?`,v:'',o:strs(`${n+m}/8`,[`${n}/8`,`${m}/8`,`${n+m}/16`,`${n+m}/4`])}},
+ ()=>{if(R(2)){const f=pick([6,7,8,9]),t=2+R(5);return{p:`🔥 Each trip uses <u>${f} fuel</u>. You plan <u>${t} trips</u>. How much fuel do you need?`,v:'',o:nums(f*t,[-f,f,-1,1,-2,2])}}const sp=pick([100,200,300]),h=2+R(4);return{p:`🔥 The rocket flies <u>${sp} km</u> each hour. How far does it fly in <u>${h} hours</u>?`,v:'',o:nums(sp*h,[-100,100,-50,50,-10,10])}},
+ ()=>{const a=pick([2,3,4,5]),q=2+R(8);return{p:`🍱 <u>${a*q} food packs</u> are shared equally by <u>${a} astronauts</u>. How many packs does each astronaut get?`,v:'',o:nums(q)}}
+];
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const barsHTML=(b,t)=>`<div class="clock">⏱️ ${fmt(t)}</div>`+BN.map((n,i)=>`<div class="bar"><span>${n}</span><div class="bg"><i style="width:${Math.round(b[i])}%"></i></div><b>${Math.round(b[i])}%</b></div>`).join('');
+function spaceView(){shell(`<h2>🚀 Space Station Survival</h2><p class="sub">A storm hit the station! Fill all three bars to 100% before the clock runs out. The lowest bar gets the next challenge. Wrong answers cost 5 seconds!</p><div id="stat">${barsHTML([30,30,30],180)}</div><div id="qbox"></div><button id="st" class="act go">🚀 Start mission</button><p class="sub">Missions completed: ${S.space}</p>`);$('#st').onclick=runSpace}
+function runSpace(){if(BUSY)return;BUSY=true;const id=RUN,stat=$('#stat');$('#st').hidden=true;
+ let b=[30,30,30],t=180,over=false,last=Date.now(),tk=null;
+ const draw=()=>{stat.innerHTML=barsHTML(b,t)};
+ function end(win){if(over)return;over=true;clearInterval(tk);BUSY=false;const st=win?(t>=120?3:t>=60?2:1):0;if(win){S.space++;party()}gain(st);save();
+  shell(`<h2>${win?'🛰️ Station repaired!':'💥 The station ran out of air!'}</h2><p class="sub">${win?`You finished with ${fmt(t)} left. ⭐ ${st} star${st>1?'s':''}!`:'Stay calm and try again. Fix the lowest bar first!'}</p><button class="act go" id="again">🚀 Mission again</button>`);$('#again').onclick=spaceView}
+ tk=setInterval(()=>{if(id!==RUN){clearInterval(tk);return}const now=Date.now(),dt=(now-last)/1000;last=now;t-=dt;b=b.map(x=>Math.max(0,x-.35*dt));if(over)return;draw();if(t<=0||b.some(x=>x<=0))end(false)},250);
+ (async()=>{while(!over&&id===RUN){const low=b.indexOf(Math.min(...b));await ask($('#qbox'),SPQ[low](),()=>{t-=5;toast('Oops! -5 seconds ⏱️')});if(over||id!==RUN)return;b[low]=Math.min(100,b[low]+25);draw();if(b.every(x=>x>=100))end(true)}})()}
+menu();
+</script>
+</body>
+</html>

@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Coin Quest</title>
+<meta name="claude:search" content="Coin Quest is a free second grade money game with four adventures: run a magical Candy Shop and make change, hunt for treasure on Pirate Treasure Island, race the clock in Money Dash, and solve coin mysteries as a Money Detective. Kids learn pennies, nickels, dimes and quarters, count groups of coins, make amounts, pay for candy, and give change. Earn stars, candy, shop upgrades, rare golden coins and a Shopkeeper badge.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;--ok:#1f9d55;--bad:#d6334a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--ok:#5fe39a;--bad:#ff8497;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;--ok:#5fe39a;--bad:#ff8497;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:4px solid var(--hl);outline-offset:3px}
+.wrap{max-width:640px;margin:0 auto;padding:12px 14px 30px;text-align:center}
+header{display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:clamp(1.7rem,7vw,2.5rem)}
+.home,.act{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:6px 14px;text-decoration:none;font-weight:600;cursor:pointer;min-height:44px;display:inline-flex;align-items:center}
+.top{display:flex;justify-content:space-between;align-items:center;margin:10px 0;font-weight:700}
+h2{margin:6px 0}.sub{color:var(--muted);margin:6px 0}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:12px 8px;cursor:pointer;box-shadow:0 6px 0 var(--line);display:flex;flex-direction:column;gap:4px;align-items:center}
+.card span{font-size:2.6rem;line-height:1}.card b{font-size:1.2rem}.card small{color:var(--muted)}
+.card:hover{transform:translateY(-3px)}
+.guide{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;text-align:left}
+.guide summary{font-weight:700;cursor:pointer}.gd{display:flex;gap:10px;justify-content:space-around;text-align:center;margin-top:8px;flex-wrap:wrap}
+.c{--w:56px;width:var(--w);height:var(--w);border-radius:50%;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;font-weight:700;color:#2b2b3a;background:radial-gradient(circle at 35% 30%,var(--a),var(--b));border:3px solid var(--d);box-shadow:inset 0 0 0 3px var(--e),0 3px 0 rgba(0,0,0,.25);line-height:1;vertical-align:middle;margin:2px}
+.c b{font-size:calc(var(--w)*.34)}.c i{font-style:normal;font-size:calc(var(--w)*.16);margin-top:2px}
+.c.p{--a:#f0a064;--b:#b8672c;--d:#8a4a1c;--e:#d98a4c}
+.c.n{--a:#eef0f3;--b:#a9afba;--d:#7b828e;--e:#d3d7de}
+.c.d{--a:#f4f6f8;--b:#b3bac5;--d:#7b828e;--e:#dde1e7}
+.c.q{--a:#e9ecef;--b:#9fa6b2;--d:#6f7683;--e:#cfd4db}
+.c.g{--a:#fff1a1;--b:#e8b320;--d:#a97c08;--e:#ffe36b}
+.shelf{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:10px;font-size:2rem;min-height:64px;letter-spacing:4px}
+.lvls{display:grid;gap:8px;margin:10px 0}
+.lv{background:var(--card);border:3px solid var(--line);border-radius:14px;padding:10px;font-weight:600;cursor:pointer;text-align:left}
+.lv:disabled{opacity:.5;cursor:not-allowed}
+.prog{font-weight:700;color:var(--muted);margin:6px 0}
+.qp{font-size:clamp(1.25rem,4.6vw,1.7rem);font-weight:700;margin:6px 0}
+.vis{font-size:1.6rem;min-height:30px;margin:6px 0}
+.cust{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;font-size:1.15rem}
+.two{display:flex;gap:10px;justify-content:center}.two>div{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:8px;flex:1;font-size:1.1rem;font-weight:700}
+.os{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin:8px 0}
+.o{background:var(--card);border:3px solid var(--line);border-radius:16px;min-height:62px;padding:6px;font-size:1.5rem;font-weight:700;cursor:pointer;box-shadow:0 5px 0 var(--line)}
+.o:hover:not(:disabled){border-color:var(--hl)}
+.o.ok{background:var(--ok);color:#fff}.o.no{background:var(--bad);color:#fff;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.fb{min-height:1.5em;font-weight:700;font-size:1.15rem;margin:4px 0}
+.reg{min-height:96px;background:var(--card);border:4px dashed var(--line);border-radius:20px;padding:8px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;margin:8px 0}
+.reg .hint{color:var(--muted)}.rc{background:none;border:0;padding:0;cursor:pointer}
+.tot{font-size:1.3rem;font-weight:700;min-height:1.5em;margin:2px}
+.tray{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tc{background:var(--card);border:3px solid var(--line);border-radius:16px;padding:6px 8px;display:flex;flex-direction:column;align-items:center;touch-action:none;cursor:grab;user-select:none}
+.tc small{font-weight:600}
+.bar2{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.go{background:var(--hl);color:var(--on-hl);border-color:var(--ink)}
+.ghost{position:fixed;transform:translate(-50%,-50%);pointer-events:none;z-index:50;opacity:.9}
+.track{position:relative;height:64px;background:var(--card);border:3px solid var(--line);border-radius:18px;margin:8px 0}
+#rn{position:absolute;top:8px;font-size:2rem;transition:left .4s}.fl{position:absolute;right:10px;top:12px;font-size:1.8rem}
+.clues{background:var(--card);border:3px solid var(--line);border-radius:18px;padding:8px 12px;text-align:left;margin-top:10px}
+.goldc{position:fixed;z-index:40;border:0;background:none;cursor:pointer;animation:fl 7s linear forwards;padding:0}
+@keyframes fl{from{transform:translateX(-30px)}to{transform:translateX(105vw)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:30px;font-weight:700;z-index:60}
+.fall{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:55}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fall,.o.no{animation:none}.goldc{animation:none;right:10px;top:40%}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><a class="home" href="index.html">← Home</a><h1>Coin Quest 🪙</h1></header>
+  <div id="app"></div>
+</main>
+<div id="toast" hidden></div>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>[...a].sort(()=>Math.random()-.5),sleep=ms=>new Promise(r=>setTimeout(r,ms)),app=$('#app');
+const V={p:1,n:5,d:10,q:25},NM={p:'penny',n:'nickel',d:'dime',q:'quarter'},SZ={p:19,n:21,d:18,q:24},T4=['p','n','d','q'];
+let S={stars:0,gold:0,lv:1,isl:1,badge:0,candy:1,win:0},RUN=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem('coinq')||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem('coinq',JSON.stringify(S))}catch(e){}};
+const coin=(t,named,gold)=>`<span class="c ${t}${gold?' g':''}" style="--w:${SZ[t]*2.7}px"><b>${V[t]}¢</b>${named?'<i>'+NM[t]+'</i>':''}</span>`;
+const grp=a=>a.map(t=>coin(t)).join(''),sum=a=>a.reduce((s,t)=>s+V[t],0),rep=(t,n)=>Array(n).fill(t);
+const hud=()=>document.querySelectorAll('#hudr').forEach(e=>e.textContent=`⭐ ${S.stars}   🪙 ${S.gold}${S.badge?'  🏅':''}`);
+function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>e.hidden=true,2200)}
+function party(){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fall';s.textContent=pick(['⭐','✨','🎉','🍬','🪙','🌟']);s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2600)}}
+function maybeGold(){if(Math.random()>.18)return;const b=document.createElement('button');b.className='goldc';b.setAttribute('aria-label','Rare golden coin');b.style.top=(18+R(45))+'vh';b.innerHTML=coin('q',0,1);b.onclick=()=>{S.gold++;save();hud();b.remove();toast('✨ You found a rare golden coin!');party()};document.body.append(b);setTimeout(()=>b.remove(),7200)}
+// ---------- coin tray with tap or drag
+function tray(el,add){T4.forEach(t=>{const b=document.createElement('button');b.className='tc';b.setAttribute('aria-label','Add a '+NM[t]);b.innerHTML=coin(t,1)+'<small>'+NM[t]+'</small>';b.onpointerdown=e=>drag(e,t,add);b.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();add(t)}};el.append(b)})}
+function drag(e,t,add){e.preventDefault();const g=document.createElement('div');g.className='ghost';g.innerHTML=coin(t);document.body.append(g);const x0=e.clientX,y0=e.clientY;let mv=0;
+ const m=ev=>{g.style.left=ev.clientX+'px';g.style.top=ev.clientY+'px';mv=Math.max(mv,Math.hypot(ev.clientX-x0,ev.clientY-y0))};m(e);
+ const up=ev=>{removeEventListener('pointermove',m);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);g.remove();const r=$('#reg')?.getBoundingClientRect();if(mv<10||(r&&ev.clientX>r.left&&ev.clientX<r.right&&ev.clientY>r.top&&ev.clientY<r.bottom))add(t)};
+ addEventListener('pointermove',m);addEventListener('pointerup',up);addEventListener('pointercancel',up)}
+// ---------- question builders: each returns (box,resolve) => draws a question; resolve(true) when answered right
+function choice(b,p,v,o,r,ret=1){b.innerHTML=`<p class="qp">${p}</p><div class="vis">${v||''}</div><div class="os"></div><p class="fb"></p>`;const os=b.querySelector('.os'),fb=b.querySelector('.fb');
+ o.forEach(x=>{const k=document.createElement('button');k.className='o';k.innerHTML=x.h;k.onclick=()=>{if(x.ok){k.classList.add('ok');[...os.children].forEach(y=>y.disabled=true);fb.textContent='✅ Yes!';setTimeout(()=>r(true),650)}else{k.classList.add('no');k.disabled=true;if(ret)fb.textContent='Try again! 💪';else{[...os.children].forEach(y=>y.disabled=true);fb.textContent='Oops!';setTimeout(()=>r(false),500)}}};os.append(k)})}
+const numO=a=>{const s=new Set([a]);shuf([5,-5,10,-10,1,-1,15,-15,2,-2]).forEach(d=>{if(s.size<4&&a+d>0)s.add(a+d)});return shuf([...s]).map(x=>({h:x+'¢',ok:x===a}))};
+const mix=n=>{let a;do{a=Array.from({length:n},()=>pick(['q','d','d','n','n','p','p'])).sort((x,y)=>V[y]-V[x])}while(sum(a)>99);return a};
+function rep2(T){for(let k=0;k<40;k++){const a=[];let r=T;shuf(T4).forEach(t=>{const n=R(Math.floor(r/V[t])+1);a.push(...rep(t,n));r-=n*V[t]});for(const t of ['q','d','n','p'])while(r>=V[t]){a.push(t);r-=V[t]}if(a.length>=2&&a.length<=7)return a.sort((x,y)=>V[y]-V[x])}return rep('p',T)}
+const qName=()=>(b,r,ret)=>{const t=pick(T4);choice(b,'What coin is this?',coin(t),shuf(T4).map(x=>({h:NM[x],ok:x===t})),r,ret)};
+const qFind=()=>(b,r,ret)=>{const t=pick(T4);choice(b,`Tap the <u>${NM[t]}</u>`,'',shuf(T4).map(x=>({h:coin(x),ok:x===t})),r,ret)};
+const qVal=()=>(b,r,ret)=>{const t=pick(T4);choice(b,'How many cents is this coin worth?',coin(t,1),shuf(T4).map(x=>({h:V[x]+'¢',ok:x===t})),r,ret)};
+const qSame=ts=>(b,r,ret)=>{const t=pick(ts),n=2+R(4);choice(b,`Count the ${NM[t]}s. How much money?`,grp(rep(t,n)),numO(V[t]*n),r,ret)};
+const qMixed=n=>(b,r,ret)=>{const a=mix(n);choice(b,'How much money is here?',grp(a),numO(sum(a)),r,ret)};
+const qHas=()=>(b,r,ret)=>{const d=1+R(4),n=1+R(3),a=[...rep('d',d),...rep('n',n)];choice(b,`A suspect has <u>${d} dime${d>1?'s':''}</u> and <u>${n} nickel${n>1?'s':''}</u>. How much money?`,grp(a),numO(sum(a)),r,ret)};
+const qCombo=(T,txt)=>(b,r,ret)=>{const a=rep2(T),w=shuf([5,-5,10,-10,1,-1,15]).filter(d=>T+d>0).slice(0,2).map(d=>rep2(T+d));choice(b,txt||`Which coins make <u>${T}¢</u>?`,'',shuf([a,...w]).map(x=>({h:grp(x),ok:x===a})),r,ret)};
+const qMore=()=>(b,r,ret)=>{let A,B;do{A=mix(3+R(3));B=mix(3+R(3))}while(sum(A)==sum(B));const N=shuf(['Pip 🐻','Zia 🦊','Max 🐼','Lulu 🐸']);choice(b,'Who has more money?',`<div class="two"><div>${N[0]}<br>${grp(A)}</div><div>${N[1]}<br>${grp(B)}</div></div>`,[{h:N[0],ok:sum(A)>sum(B)},{h:N[1],ok:sum(B)>sum(A)}],r,ret)};
+const qMake=(T,o)=>(b,r)=>{o=o||{};let reg=[];
+ b.innerHTML=`<p class="qp">${o.p||`Make <u>${T}¢</u>`}</p><div class="vis">${o.v||''}</div><div id="reg" class="reg"></div><p class="tot" id="tot"></p><div class="tray" id="tr"></div><div class="bar2"><button class="act" id="clr2">🧹 Clear</button>${o.total?'':'<button class="act" id="peek">👀 Count my coins</button>'}<button class="act go" id="ok2">✅ Done</button></div><p class="fb" id="fb"></p>`;
+ const draw=show=>{$('#reg').innerHTML=reg.length?reg.map((t,i)=>`<button class="rc" data-i="${i}" aria-label="Take out ${NM[t]}">${coin(t)}</button>`).join(''):'<span class="hint">Drag or tap coins to put them here</span>';$('#tot').textContent=(o.total||show)?`You have ${sum(reg)}¢`:'';$('#reg').querySelectorAll('.rc').forEach(e=>e.onclick=()=>{reg.splice(+e.dataset.i,1);draw(show)})};
+ tray($('#tr'),t=>{reg.push(t);draw()});draw();$('#clr2').onclick=()=>{reg=[];draw()};if($('#peek'))$('#peek').onclick=()=>draw(true);
+ $('#ok2').onclick=()=>{const s=sum(reg);if(s==T){$('#fb').textContent='✅ Perfect!';$('#ok2').disabled=true;setTimeout(()=>r(true),700)}else $('#fb').textContent=s<T?(o.total?`Not enough yet. You have ${s}¢ and need ${T}¢.`:'Not enough yet. Add more coins!'):(o.total?`Too much! You have ${s}¢ and need ${T}¢.`:'Too much! Take a coin out.')}};
+// ---------- shared runner
+function shell(inner){RUN++;app.innerHTML=`<div class="top"><button class="act" id="bk">← Menu</button><span id="hudr"></span></div>${inner}`;$('#bk').onclick=menu;hud()}
+async function rounds(gens,head){const id=RUN;for(let i=0;i<gens.length;i++){$('#rd').innerHTML=`<p class="prog">${head} · Round ${i+1} of ${gens.length}</p><div id="qb"></div>`;await new Promise(r=>gens[i]($('#qb'),r));if(id!=RUN)return false;S.stars++;save();hud();maybeGold()}return true}
+// ---------- menu
+function menu(){RUN++;app.innerHTML=`<div class="top"><span></span><span id="hudr"></span></div><p class="sub">Learn pennies, nickels, dimes and quarters! Pick an adventure:</p><div class="cards">${[['shop','🍬','Candy Shop','Run a magical shop and give change.'],['isl','🏴‍☠️','Treasure Island','Count coins to open treasure chests.'],['dash','⏰','Money Dash','Race the clock with coin facts!'],['det','🔎','Money Detective','Solve sweet money mysteries.']].map(x=>`<button class="card" data-g="${x[0]}"><span>${x[1]}</span><b>${x[2]}</b><small>${x[3]}</small></button>`).join('')}</div><details class="guide" open><summary>📖 Coin guide</summary><div class="gd">${T4.map(t=>`<div>${coin(t)}<br><b>${NM[t]}</b><br>${V[t]}¢</div>`).join('')}</div></details>`;hud();
+ document.querySelectorAll('.card').forEach(c=>c.onclick=()=>({shop,isl,dash:dashMenu,det})[c.dataset.g]())}
+// ---------- 1. Candy Shop
+const CAN=[['🍫','chocolate bar'],['🍬','gummy'],['🍭','lollipop'],['🧁','cupcake'],['🍩','donut'],['🍪','cookie'],['🍦','ice cream'],['🍰','cake slice']],DEC=[[5,'🏮'],[15,'🪴'],[30,'🖼️'],[50,'🎠'],[80,'👑']];
+const LN=['Know your coins','Count groups of coins','Make an amount','Pay for candy','Give change'];
+const pay=()=>{const[e,n]=pick(CAN),P=5*(2+R(11));return qMake(P,{p:`Ring up the sale: <u>${P}¢</u>`,v:`<div class="cust">${pick(['🧒','👧','🐻','🦊'])} “One ${n} ${e}, please! That’s <b>${P}¢</b>.”</div>`})};
+const chg=()=>{const[e,n]=pick(CAN),paid=pick([50,75,100]),P=5*(2+R(paid/5-3)),C=paid-P;return qMake(C,{p:`Give back <u>${C}¢</u> change`,v:`<div class="cust">${pick(['🧒','👧','🐻','🦊'])} pays ${grp(rep('q',paid/25))} (${paid}¢) for a ${e} ${n} that costs <b>${P}¢</b>.</div>`})};
+const CL=[()=>[qName(),qFind(),qName(),qFind(),qName()],()=>[0,1,2,3,4].map(()=>qSame(['p','n','d','q'])),()=>[0,1,2,3,4].map(()=>{const T=5*(2+R(10))+(R(3)?0:1+R(4));return qMake(T,{total:1})}),()=>[0,1,2,3,4].map(pay),()=>[0,1,2,3,4].map(chg)];
+function shop(){shell(`<h2>🍬 Your Candy Shop</h2><div class="shelf">${CAN.slice(0,S.candy).map(c=>c[0]).join(' ')} ${DEC.filter(d=>S.stars>=d[0]).map(d=>d[1]).join(' ')}</div><p class="sub">${S.badge?'🏅 You are a Shopkeeper! Great job.':'Finish level 5 to earn your 🏅 Shopkeeper badge. Collect stars to decorate your shop!'}</p><div class="lvls">${LN.map((n,i)=>`<button class="lv" data-l="${i}" ${i+1>S.lv?'disabled':''}>Level ${i+1}: ${n} ${i+1<S.lv?'⭐':i+1>S.lv?'🔒':''}</button>`).join('')}</div>`);
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>playShop(+b.dataset.l))}
+async function playShop(i){shell('<div id="rd"></div>');const ok=await rounds(CL[i](),`Level ${i+1}: ${LN[i]}`);if(!ok)return;
+ const first=i+1==S.lv;if(first){S.lv=Math.min(6,S.lv+1);if(S.candy<8)S.candy++;if(i==4)S.badge=1}save();party();
+ $('#rd').innerHTML=`<h2>🎉 Level ${i+1} complete!</h2>${first?`<p class="sub">You unlocked ${CAN[Math.min(S.candy,8)-1][0]} for your shelf!${i==4?' And the 🏅 Shopkeeper badge!':''}</p>`:''}<button class="act go" id="n1">${i<4?'Next level ➜':'Back to shop'}</button> <button class="act" id="n2">Shop</button>`;
+ $('#n1').onclick=()=>i<4&&S.lv>i+1?playShop(i+1):shop();$('#n2').onclick=shop}
+// ---------- 2. Treasure Island
+const IL=[{n:'Coin Cove',e:'🏝️',g:()=>[qFind(),qName(),qVal()]},{n:'Count Beach',e:'🏖️',g:()=>[qSame(['n','d']),qSame(['d','q']),qSame(['p','n','d','q'])]},{n:'Skull Bay',e:'💀',g:()=>[qMixed(3),qMixed(4),qMixed(5)]},
+ {n:'Captain’s Cave',e:'🏴‍☠️',g:()=>[35,45,60].map(T=>qMake(T,{p:`Captain needs <u>${T}¢</u> to unlock the treasure chest!`,v:'<div class="cust">🧰 Choose the coins from the sand!</div>',total:1}))},
+ {n:'Treasure Peak',e:'⛰️',g:()=>[qCombo(65,'Which coins open the treasure door? <u>65¢</u>'),qMake(5*(8+R(5)),{v:'<div class="cust">🚪 Make the exact amount to open the door!</div>'}),qMore()]}];
+function isl(){shell(`<h2>🏴‍☠️ Treasure Island</h2><p class="sub">Solve 3 puzzles on each island to sail to the next one!</p><div class="lvls">${IL.map((x,i)=>`<button class="lv" data-i="${i}" ${i+1>S.isl?'disabled':''}>${x.e} Island ${i+1}: ${x.n} ${i+1<S.isl?'✅':i+1>S.isl?'🔒':''}</button>`).join('')}</div>${S.win?'<p class="sub">🏆 You found the treasure! Play again any time.</p>':''}`);
+ document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>playIsl(+b.dataset.i))}
+async function playIsl(i){shell('<div id="rd"></div>');const ok=await rounds(IL[i].g(),`${IL[i].e} ${IL[i].n}`);if(!ok)return;if(i+1==S.isl)S.isl=Math.min(6,S.isl+1);if(i==4)S.win=1;save();party();
+ $('#rd').innerHTML=i==4?'<h2>🏆 You found the treasure!</h2><p class="sub">You are a Coin Captain! 🏴‍☠️💰</p><button class="act go" id="n1">Back to the map</button>':`<h2>⛵ Island cleared!</h2><p class="sub">Sail to the next island!</p><button class="act go" id="n1">Next island ➜</button>`;$('#n1').onclick=()=>i<4?playIsl(i+1):isl()}
+// ---------- 3. Money Dash
+function dashMenu(){shell(`<h2>⏰ Money Dash</h2><p class="sub">Answer 10 questions in 60 seconds! Right answers move you forward. Wrong answers cost you time.</p><div class="lvls"><button class="lv" data-k="0">🟢 Easy: name coins and their value</button><button class="lv" data-k="1">🟡 Medium: count groups of coins</button><button class="lv" data-k="2">🔴 Hard: find the coins that make an amount</button></div>`);document.querySelectorAll('.lv').forEach(b=>b.onclick=()=>dash(+b.dataset.k))}
+async function dash(k){const G=[()=>pick([qVal(),qName()]),()=>pick([qSame(['n','d','q']),qMixed(3)]),()=>qCombo(5*(3+R(12)))][k];
+ shell('<div class="track"><span id="rn">🏃</span><span class="fl">🏁</span></div><p class="prog" id="dt"></p><div id="dq"></div>');const id=RUN,t0=Date.now();let steps=0,over=false;
+ const end=async w=>{if(over)return;over=true;clearInterval(tk);RUN++;const T=(Date.now()-t0)/1000,st=w?(T<=35?3:T<=50?2:1):0;S.stars+=st;save();hud();if(w)party();app.innerHTML=`<div class="top"><button class="act" id="bk">← Menu</button><span id="hudr"></span></div><h2>${w?`🏁 You finished in ${T.toFixed(0)}s!`:`⏰ Time’s up! You reached step ${steps} of 10.`}</h2><p class="sub">${w?'⭐'.repeat(st):'Try again!'}</p><button class="act go" id="ag">Race again</button> <button class="act" id="dm">Pick a level</button>`;hud();$('#bk').onclick=menu;$('#ag').onclick=()=>dash(k);$('#dm').onclick=dashMenu};
+ const tk=setInterval(()=>{const t=(Date.now()-t0)/1000;if(id!=RUN){clearInterval(tk);return}$('#dt').textContent=`⏰ ${Math.max(0,60-t).toFixed(0)}s left · step ${steps} of 10`;if(t>=60)end(false)},250);
+ while(!over&&id==RUN&&steps<10){const ok=await new Promise(r=>G()($('#dq'),r,0));if(over||id!=RUN)return;if(ok){steps++;$('#rn').style.left=(steps*8.4)+'%'}else{$('#dq').innerHTML='<p class="qp">😵 Oops! Wait for it…</p>';await sleep(1200)}}
+ if(!over&&id==RUN&&steps>=10)end(true)}
+// ---------- 4. Money Detective
+const SUS=[['the Gummy Bear Bandit','🐻'],['the Cupcake Crook','🧁'],['Lollipop Larry','🍭'],['the Chocolate Cat Burglar','🐱']],CLU=['wore a tiny hat','left sticky footprints','has a very sweet tooth','was seen near the cash register','dropped a few sprinkles','hid behind the jelly jars'];
+function det(){shell(`<h2>🔎 Money Detective</h2><p class="sub">Someone is sneaking candy from the shop! Solve each money puzzle to uncover a clue.</p><button class="act go" id="nc">Start a new case</button>`);$('#nc').onclick=playCase}
+async function playCase(){const[cn,ce]=pick(SUS),can=pick(CAN),clues=shuf(CLU).slice(0,4),T1=5*(6+R(8)),T2=5*(8+R(8)),
+ gens=shuf([qHas(),qCombo(T1,`The toy cost <u>${T1}¢</u>. Which coins could they have used?`),qMore(),qCombo(T2,`A suspect needs <u>${T2}¢</u>. Which combination works?`)]);
+ shell(`<h2>The Case of the Missing ${can[0]} ${can[1]}</h2><div id="rd"></div><div class="clues" id="cl"><b>🗒️ Clues</b></div>`);const id=RUN;
+ for(let i=0;i<4;i++){const ok=await rounds([gens[i]],`🔎 Clue ${i+1} of 4`);if(!ok||id!=RUN)return;$('#cl').insertAdjacentHTML('beforeend',`<p>🔎 Clue ${i+1}: The thief ${clues[i]}.</p>`)}
+ S.stars+=3;save();hud();party();$('#rd').innerHTML=`<h2>🕵️ Case closed!</h2><p class="sub">It was ${cn}! ${ce} You get 3 bonus stars!</p><button class="act go" id="nc">New case</button>`;$('#nc').onclick=playCase}
+menu();
+</script>
+</body>
+</html>
