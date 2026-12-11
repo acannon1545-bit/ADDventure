@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ADDventure Dash</title>
+<meta name="claude:search" content="ADDventure Dash is a free math running game for kids from kindergarten to 8th grade. Pick a grade and an animal explorer, then answer quick math questions to make your explorer run through a night-sky candy world. The faster you answer, the faster you run. Race a comet to the finish line. Counting, patterns, addition, subtraction, skip counting, multiplication and more.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;color-scheme:dark}
+html{height:100%}
+body{margin:0;height:100%;background:linear-gradient(var(--sky1),var(--sky2));color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif;overflow:hidden}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:4px}
+#menu{position:absolute;inset:0;overflow:auto;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px;text-align:center}
+h1{margin:auto 0 0;font-size:clamp(2.2rem,10vw,4rem);line-height:1}h1 b{color:var(--hl)}
+h2{margin:10px 0 0;font-size:1.2rem}p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:6px 0}
+.block{width:112px;height:112px;border:0;border-radius:22px;color:#1B1740;font-weight:700;font-size:2rem;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;cursor:pointer;transition:transform .15s;box-shadow:0 8px 0 rgba(0,0,0,.28),inset 0 -6px 0 rgba(0,0,0,.12),inset 0 6px 0 rgba(255,255,255,.35)}
+.block small{font-size:.85rem;font-weight:600}.block:hover{transform:translateY(-4px) rotate(-3deg)}
+.pk{width:62px;height:62px;font-size:2.2rem;background:var(--card);border:3px solid var(--line);border-radius:18px;cursor:pointer}
+.pk[aria-pressed="true"]{outline:4px solid var(--hl);outline-offset:2px}
+.lnk{background:none;border:0;text-decoration:underline;color:var(--muted);cursor:pointer}
+.tag{margin:0 0 auto;color:var(--muted);font-size:.95rem}
+#game{position:absolute;inset:0;display:flex;flex-direction:column}
+#hud{display:flex;align-items:center;gap:12px;padding:10px 14px 4px;font-weight:600}
+#hud button{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:2px 10px;cursor:pointer}
+#trk{flex:1;height:12px;border-radius:8px;background:var(--card);border:2px solid var(--line);position:relative;margin:0 14px}
+#trk span{position:absolute;top:-14px;font-size:1.4rem;transform:translateX(-50%)}
+#trk i{position:absolute;right:-10px;top:-14px;font-style:normal;font-size:1.4rem}
+#cv{flex:1 1 38%;min-height:0;width:100%;display:block}
+#panel{padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:3px solid var(--line);text-align:center}
+#q{font-size:clamp(1.3rem,4.6vw,1.9rem);font-weight:700;margin:0}
+#vis{font-size:clamp(1.5rem,5.5vw,2.3rem);min-height:1.3em;line-height:1.25;word-break:break-all}
+#os{display:grid;grid-template-columns:1fr 1fr;gap:10px;max-width:540px;margin:6px auto 0}
+#os button:last-child:nth-child(odd){grid-column:1/-1}
+.o{border:0;border-radius:18px;min-height:62px;padding:6px;font-size:2rem;font-weight:700;color:#1B1740;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.o.ok{background:#3ec97a!important}.o.no{background:#ff6b6b!important;animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#end{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(20,18,58,.6)}
+#end div{background:var(--card);border:3px solid var(--line);border-radius:24px;padding:20px;max-width:420px;width:100%;text-align:center}
+#end h2{font-size:2rem;margin:0}.big{background:var(--hl);color:var(--on-hl);border:0;border-radius:14px;padding:10px 20px;font-weight:700;font-size:1.1rem;margin:6px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){.block{transition:none}.o.no{animation:none}}
+</style>
+</head>
+<body>
+<main>
+<section id="menu">
+  <h1><b>ADD</b>venture Dash</h1>
+  <p>Answer fast to run fast! Wrong answers make you trip.</p>
+  <h2>Pick your explorer</h2><div class="row" id="cl"></div>
+  <h2>Tap your grade to start</h2><div class="row" id="gl"></div>
+  <button class="lnk" id="all" hidden>Show all grades</button>
+  <p class="tag">Free math games for kids. No ads, ever.</p>
+</section>
+<section id="game" hidden>
+  <div id="hud"><button id="back" aria-label="Back to menu">✕</button><div id="trk"><span id="rv">☄️</span><span id="pl"></span><i>🏁</i></div><b id="inf"></b></div>
+  <canvas id="cv" aria-label="Your explorer running along a candy trail"></canvas>
+  <div id="panel"><p id="q"></p><div id="vis"></div><div id="os"></div></div>
+  <div id="end" hidden><div><h2 id="et"></h2><p id="es" style="font-size:1.6rem"></p><p id="ed"></p><button class="big" id="again">Run again</button><button class="big" id="menu2">Change grade</button></div></div>
+</section>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=n=>Math.floor(Math.random()*n),pick=a=>a[R(a.length)],shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const BALL=['🔴','🔵','🟢','🟡','🟣','🟠'],ITEM=['🍎','⭐','🐟','🐞','🎈','🍪','🐥','🌸'],BC=['#FF7B72','#FFC93C','#38C9B8','#9FB4FF'];
+// ---------- question helpers: {p:prompt, v:visual, o:[{h,ok}]}
+function num(ans,p,v,d,neg){const s=new Set([ans]);d=d||[-3,-2,-1,1,2,3];let t=0;while(s.size<4&&t++<80){const x=ans+pick(d);if(neg||x>=0)s.add(x)}return{p,v:v||'',o:shuf([...s]).map(x=>({h:x,ok:x===ans}))}}
+const txt=(ans,p,v,wr)=>({p,v:v||'',o:shuf([ans,...wr]).map(x=>({h:x,ok:x===ans}))});
+// ---------- Kindergarten: counting, patterns, compare, add/sub within 5 then 10, make 10
+const kCount=tr=>{const n=1+R([5,8,12][tr]);return num(n,'How many?',pick(ITEM).repeat(n),[-2,-1,1,2])};
+const kPat=tr=>{const u=pick([['AB'],['AB','AAB','ABB'],['AB','AAB','ABB','ABC']][tr]),c=shuf(BALL),m=l=>c['ABC'.indexOf(l)],L=u.length,n=L*2+R(L),seq=[...Array(n)].map((_,i)=>m(u[i%L])).join(' '),a=m(u[n%L]);return txt(a,'What comes next?',seq+' ❓',c.filter(x=>x!==a).slice(0,2))};
+const kMore=()=>{const x=1+R(8),y=x+1+R(3),e=pick(ITEM),m=R(2);return{p:`Which group has <u>${m?'MORE':'FEWER'}</u>?`,v:'',o:shuf([{h:e.repeat(x),ok:!m},{h:e.repeat(y),ok:!!m}])}};
+const kAdd=tr=>{const mx=tr<2?5:10,e=pick(ITEM);if(R(3)){const a=1+R(mx-1),b=1+R(mx-a);return num(a+b,`${a} + ${b} = ?`,e.repeat(a)+' ➕ '+e.repeat(b))}const a=2+R(mx-1),b=1+R(a-1);return num(a-b,`${a} − ${b} = ?`,e.repeat(a))};
+const kNext=tr=>{const n=1+R(tr<2?9:19);return num(n+1,`What number comes after <u>${n}</u>?`,'',[-2,-1,1,2])};
+const kTen=()=>{const a=1+R(9);return num(10-a,`${a} + ? = 10`,'',[-2,-1,1,2])};
+// ---------- 1st grade: add/sub within 10 then 20, make 10, missing number, 10 more/less, compare
+const addN=m=>{const a=m>10?6+R(8):R(m+1),b=m>10?2+R(Math.min(9,20-a)-1):R(m-a+1);return num(a+b,`${a} + ${b} = ?`)};
+const subN=m=>{const a=m>10?11+R(10):1+R(m),b=m>10?1+R(9):R(a+1);return num(a-b,`${a} − ${b} = ?`)};
+const mTen=()=>{const a=1+R(9);return num(10-a,`${a} + ? = 10`,'',[-2,-1,1,2])};
+const miss=tr=>{const s=3+R([8,8,17][tr]),a=1+R(s-1);return num(s-a,`${a} + ? = ${s}`,'',[-2,-1,1,2])};
+const tenML=()=>{const n=20+R(70),m=R(2);return num(m?n+10:n-10,`<u>10 ${m?'MORE':'LESS'}</u> than ${n}?`,'',[-10,-1,1,10,-2,2])};
+const cmp=(lo,hi,sz)=>()=>{const a=lo+R(hi-lo),b=lo+R(hi-lo),m=R(2);if(a==b)return cmp(lo,hi)();return{p:`Which is <u>${m?'BIGGER':'SMALLER'}</u>?`,v:'',o:shuf([{h:a,ok:m?a>b:a<b},{h:b,ok:m?b>a:b<a}])}};
+const seq=()=>{const n=20+R(90);return num(n+1,`${n-2}, ${n-1}, ${n}, ❓`,'',[-2,-1,1,2])};
+// ---------- 2nd grade: fast facts within 20 then 100, skip counting, odd/even, place value, compare 3-digit
+const fact=tr=>{const op=R(2);if(tr==0){if(op){const a=1+R(6),b=1+R(4);return num(a+b,`${a} + ${b} = ?`)}const a=2+R(8),b=1+R(Math.min(3,a-1));return num(a-b,`${a} − ${b} = ?`)}
+ if(tr==1){if(op){const a=2+R(9),b=2+R(9);return num(a+b,`${a} + ${b} = ?`)}const a=8+R(12),b=2+R(Math.min(9,a-2)-1);return num(a-b,`${a} − ${b} = ?`)}
+ if(op){const a=10+R(50),b=10+R(40);return num(a+b,`${a} + ${b} = ?`,'',[-10,-1,1,10,-2,2])}const a=30+R(69),b=5+R(a-10);return num(a-b,`${a} − ${b} = ?`,'',[-10,-1,1,10,-2,2])};
+const skip=tr=>{const st=pick([[2,5,10],[5,10,100],[10,100,5]][tr]),s=st*(1+R(8));return num(s+3*st,`${s}, ${s+st}, ${s+2*st}, ❓`,'',[-st,st,2*st,-10,10,-1,1])};
+const oddEven=tr=>{const n=1+R([20,50,99][tr]);return txt(n%2?'Odd':'Even',`Is <u>${n}</u> odd or even?`,'',[n%2?'Even':'Odd'])};
+const place=()=>{let n,d;do{n=100+R(900);d=[...String(n)]}while(new Set(d).size<3||d.includes('0'));const k=R(3),x=+d[k],val=x*10**(2-k);return txt(val,`What is the value of the <u>${x}</u> in ${n}?`,'',[x,x*10,x*100].filter(y=>y!==val))};
+const G2=[fact,fact,fact,skip,oddEven],G2b=[fact,fact,skip,oddEven,cmp(100,999),place],G2c=[fact,fact,skip,place,cmp(100,999),oddEven];
+// ---------- grades 3-5 and 6-8
+const mul=tr=>{const a=pick([[2,3,4,5,10],[2,3,4,5,6,7,8,9,10],[3,4,5,6,7,8,9,11,12]][tr]),b=2+R(tr?11:9);return num(a*b,`${a} × ${b} = ?`,'',[-a,a,-b,b,-1,1,10,-10])};
+const div=tr=>{const b=2+R(tr?10:8),q=2+R(tr?10:8);return num(q,`${b*q} ÷ ${b} = ?`,'',[-2,-1,1,2,3,-3])};
+const big=tr=>{const s=[100,1000,10000][tr];if(R(2)){const a=s/2+R(s),b=s/10+R(s);return num(a+b,`${a} + ${b} = ?`,'',[-100,-10,10,100,-1,1])}const a=s+R(s),b=1+R(s);return num(a-b,`${a} − ${b} = ?`,'',[-100,-10,10,100,-1,1])};
+const frac=tr=>{const d=pick([2,3,4,5]),n=d*(1+R(tr?8:4));return num(n/d,`1/${d} of ${n} = ?`,'',[-2,-1,1,2])};
+const rnd=tr=>{const p=tr<2?10:100,n=tr<2?11+R(88):101+R(898);return num(Math.round(n/p)*p,`Round ${n} to the nearest ${p}`,'',[-p,p,2*p])};
+const G35=[mul,div,mul,big,frac,rnd];
+const intg=tr=>{const m=[9,12,20][tr],a=R(2*m+1)-m,b=R(2*m+1)-m,o=R(2),f=x=>x<0?`(${x})`:x;return num(o?a+b:a-b,`${f(a)} ${o?'+':'−'} ${f(b)} = ?`,'',[-3,-2,-1,1,2,3,-10,10],1)};
+const pct=tr=>{const p=pick([[10,50],[10,25,50],[10,20,25,50,75]][tr]),n=pick([20,40,60,80,100,200]);return num(p*n/100,`${p}% of ${n} = ?`,'',[-10,-5,5,10,-2,2])};
+const eq=tr=>{const x=1+R([9,12,20][tr]);if(R(2)){const k=1+R(12);return num(x,`Solve: x + ${k} = ${x+k}`,'',[-3,-2,-1,1,2,3])}const m=2+R(8);return num(x,`Solve: ${m}x = ${m*x}`,'',[-3,-2,-1,1,2,3])};
+const exp=tr=>{const b=2+R(tr?9:5);return num(b*b,`${b}² = ?`,'',[-4,-2,2,4,-b,b])};
+const oop=()=>{const a=1+R(9),b=2+R(8),c=2+R(8),ans=a+b*c;return txt(ans,`${a} + ${b} × ${c} = ?`,'',[(a+b)*c,ans+2,ans-2])};
+const G68=[intg,pct,eq,exp,oop,intg];
+// ---------- grade config: g = questions per tier (early, middle, late), rv = rival speed, tf = fast-answer window (sec)
+const GR={k:{l:'K',n:'Kindergarten',c:'#FF7B72',rv:1.15,tf:7,g:[[kCount,kCount,kPat,kMore,kNext],[kCount,kPat,kMore,kAdd,kAdd,kNext],[kCount,kPat,kMore,kAdd,kAdd,kTen,kNext]]},
+'1':{l:'1st',n:'Grade 1',c:'#FFC93C',rv:1.5,tf:5,g:[[()=>addN(10),()=>subN(10),()=>addN(10),mTen,seq],[()=>addN(10),()=>subN(10),miss,mTen,tenML,cmp(10,99)],[()=>addN(20),()=>subN(20),miss,tenML,cmp(10,99),()=>subN(10)]]},
+'2':{l:'2nd',n:'Grade 2',c:'#38C9B8',rv:1.9,tf:4,g:[G2,G2b,G2c]},
+'35':{l:'3–5',n:'Trailblazers',c:'#9FB4FF',rv:1.9,tf:6,g:[G35,G35,G35]},
+'68':{l:'6–8',n:'Pathfinders',c:'#C8A2FF',rv:1.7,tf:7,g:[G68,G68,G68]}};
+// ---------- menu
+let saved='';try{saved=localStorage.getItem('adv-grade')||''}catch(e){}
+let ch='🦊',filter=location.hash.slice(1)||saved;
+const FM={k2:['k','1','2'],'35':['35'],'68':['68']};
+function menu(){$('#game').hidden=true;$('#menu').hidden=false;const ids=FM[filter]||Object.keys(GR);$('#all').hidden=ids.length==5;$('#gl').innerHTML='';
+ ids.forEach(id=>{const o=GR[id],b=document.createElement('button');b.className='block';b.style.background=o.c;b.setAttribute('aria-label',o.n);b.innerHTML=`<span>${o.l}</span><small>${o.n}</small>`;b.onclick=()=>start(id);$('#gl').append(b)})}
+['🦊','🐼','🐸','🦄','🐯','🐙'].forEach(e=>{const b=document.createElement('button');b.className='pk';b.textContent=e;b.setAttribute('aria-label','Explorer '+e);b.setAttribute('aria-pressed',e==ch);b.onclick=()=>{ch=e;document.querySelectorAll('.pk').forEach(x=>x.setAttribute('aria-pressed',x===b))};$('#cl').append(b)});
+$('#all').onclick=()=>{filter='';menu()};
+// ---------- game
+const cv=$('#cv'),cx=cv.getContext('2d'),PPU=34,STARS=Array.from({length:60},()=>[Math.random(),Math.random(),1+Math.random()*2,1+Math.random()*3]);
+let W=0,Hh=0,st=null,gr=null,raf=0,last=0;
+function rz(){const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;cv.width=r.width*d;cv.height=r.height*d;cx.setTransform(d,0,0,d,0,0);W=r.width;Hh=r.height}
+addEventListener('resize',()=>{if(st)rz()});
+function start(id){cancelAnimationFrame(raf);gr=GR[id];st={id,d:0,v:0,rd:0,rt:0,c:0,w:0,str:0,stum:0,qs:0,lock:false,over:false,t0:performance.now()};
+ $('#menu').hidden=true;$('#game').hidden=false;$('#end').hidden=true;$('#pl').textContent=ch;rz();nextQ();last=performance.now();raf=requestAnimationFrame(loop)}
+function nextQ(){const tr=st.d<33?0:st.d<66?1:2,q=pick(gr.g[tr])(tr),os=$('#os');$('#q').innerHTML=q.p;$('#vis').innerHTML=q.v;os.innerHTML='';st.lock=false;st.qs=performance.now();
+ q.o.forEach((o,i)=>{const b=document.createElement('button');b.className='o';b.style.background=BC[i%4];b.innerHTML=o.h;if(String(o.h).length>8)b.style.fontSize='1.3rem';b.onclick=()=>ans(b,o,q,os);os.append(b)})}
+function ans(b,o,q,os){if(st.lock||st.over)return;st.lock=true;
+ if(o.ok){const t=(performance.now()-st.qs)/1000;st.v=Math.min(11,st.v+3.2+Math.max(0,gr.tf-t)/gr.tf*1.8);st.c++;st.str++;b.classList.add('ok');setTimeout(()=>{if(!st.over)nextQ()},350)}
+ else{st.w++;st.str=0;st.v=0;st.stum=.8;b.classList.add('no');[...os.children].forEach((x,i)=>{if(q.o[i].ok)x.classList.add('ok')});setTimeout(()=>{if(!st.over)nextQ()},1300)}}
+function loop(now){if(!st||st.over)return;const dt=Math.min(.05,(now-last)/1000);last=now;
+ st.v*=Math.exp(-.6*dt);st.d+=st.v*dt;if(!st.rt){st.rd+=gr.rv*dt;if(st.rd>=100)st.rt=(now-st.t0)/1000}st.stum=Math.max(0,st.stum-dt);
+ draw(now/1000);$('#pl').style.left=Math.min(100,st.d)+'%';$('#rv').style.left=Math.min(100,st.rd)+'%';$('#inf').textContent=(st.str>1?'🔥'+st.str+' ':'')+Math.floor((now-st.t0)/1000)+'s';
+ if(st.d>=100)return fin();raf=requestAnimationFrame(loop)}
+const hills=(g,c,o,b,a,f)=>{g.fillStyle=c;g.beginPath();g.moveTo(0,Hh);for(let x=0;x<=W;x+=8)g.lineTo(x,Hh*b-(Math.sin((x+o)*f)+Math.sin((x+o)*f*2.3)*.5)*Hh*a);g.lineTo(W,Hh);g.fill()};
+function draw(t){const g=cx,px=W*.28,gy=Hh*.76,off=st.d*PPU,sk=g.createLinearGradient(0,0,0,Hh);sk.addColorStop(0,'#14123A');sk.addColorStop(.6,'#5a2d8c');sk.addColorStop(1,'#c0589c');g.fillStyle=sk;g.fillRect(0,0,W,Hh);
+ g.fillStyle='#fff';STARS.forEach(s=>{g.globalAlpha=.3+.7*Math.abs(Math.sin(t*s[3]+s[0]*9));g.fillRect(((s[0]*W-off*.02)%W+W)%W,s[1]*Hh*.55,s[2],s[2])});g.globalAlpha=1;
+ g.fillStyle='#fff6c8';g.beginPath();g.arc(W*.82,Hh*.2,Hh*.08,0,7);g.fill();
+ hills(g,'#2b1b66',off*.12,.62,.09,.008);hills(g,'#3d2a86',off*.3,.7,.07,.012);
+ const sp=170,i0=Math.floor(off*.6/sp)-1;for(let i=i0;i<i0+W/sp+3;i++){const x=i*sp-off*.6,s=12+Math.abs((i*9301+49297)%233280)/233280*12;g.fillStyle='#fff';g.fillRect(x-2,gy-s*3,4,s*3);g.fillStyle=['#ff7b72','#ffc93c','#38c9b8','#b07cff','#ff8fab'][((i%5)+5)%5];g.beginPath();g.arc(x,gy-s*3,s,0,7);g.fill();g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;g.beginPath();g.arc(x,gy-s*3,s*.5,0,5);g.stroke()}
+ g.fillStyle='#4a2f96';g.fillRect(0,gy,W,Hh-gy);g.fillStyle='#6f55d4';g.fillRect(0,gy,W,6);g.fillStyle='rgba(255,255,255,.25)';for(let x=-(off%90);x<W;x+=90)g.fillRect(x,gy+(Hh-gy)*.5,44,6);
+ g.textAlign='center';g.textBaseline='bottom';const sz=Math.min(Hh*.2,78);g.font=sz*.7+'px sans-serif';
+ [25,50,75].forEach(m=>{const x=px+(m-st.d)*PPU;if(x>-40&&x<W+40)g.fillText('🚩',x,gy+4)});
+ const fx=px+(100-st.d)*PPU;if(fx<W+40){const h=(Hh-gy)/6;for(let k=0;k<6;k++){g.fillStyle=k%2?'#fff':'#1B1740';g.fillRect(fx,gy+k*h,14,h)}g.fillStyle='#fff';g.fillRect(fx,gy-sz*1.2,4,sz*1.2);g.font=sz*.9+'px sans-serif';g.fillText('🏁',fx+16,gy-sz*.3)}
+ g.font=sz+'px sans-serif';const rx=px+(st.rd-st.d)*PPU;if(rx>-60&&rx<W+60)g.fillText('☄️',rx,gy-14-Math.abs(Math.sin(t*5))*8);
+ const b=Math.abs(Math.sin(t*(3+st.v)))*Math.min(1,st.v/2)*14;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.ellipse(px,gy+4,sz*.4,6,0,0,7);g.fill();
+ if(st.v>4){g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;for(let k=0;k<6;k++){const y=gy-sz*(.1+k*.14),l=30+(k*37+t*400)%50;g.beginPath();g.moveTo(px-sz*.5-l,y);g.lineTo(px-sz*.5-l*.2,y);g.stroke()}}
+ g.save();g.translate(px,gy-b);if(st.stum>0)g.rotate(Math.sin(t*30)*.25);g.font=sz+'px sans-serif';g.fillText(ch,0,0);g.restore();
+ if(st.stum>0){g.font=sz*.5+'px sans-serif';g.fillText('💫',px,gy-sz)}}
+function fin(){st.over=true;cancelAnimationFrame(raf);const T=(performance.now()-st.t0)/1000,tot=st.c+st.w,acc=tot?st.c/tot:1,win=!st.rt||T<=st.rt,n=1+(win?1:0)+(acc>=.85?1:0);
+ let best='';try{const k='dash-best-'+st.id,o=+localStorage.getItem(k)||0;if(!o||T<o){localStorage.setItem(k,T.toFixed(1));best=o?' 🎉 New best time!':''}else best=' Best: '+o.toFixed(1)+'s'}catch(e){}
+ $('#et').textContent=win?'You made it! '+ch:'Comet got there first!';$('#es').textContent='⭐'.repeat(n)+'☆'.repeat(3-n);
+ $('#ed').textContent=`${T.toFixed(1)}s · ${st.c} right · ${st.w} missed.`+best+(win?'':' Answer quicker to out-run the comet!');$('#end').hidden=false}
+$('#again').onclick=()=>start(st.id);$('#menu2').onclick=()=>{st.over=true;menu()};
+$('#back').onclick=()=>{st.over=true;cancelAnimationFrame(raf);menu()};
+menu();
+</script>
+</body>
+</html>
