@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Toothpick Builder</title>
+<meta name="claude:search" content="Toothpick Builder is a free kindergarten shape game. Kids tap dots to place toothpicks and build triangles, squares, rectangles, diamonds, trapezoids and hexagons, or build anything they imagine like a house, rocket or flower. The game names the shapes they make, counts toothpicks out loud, and gives shape challenges with stars. Night-sky adventure look.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&display=swap">
+<style>
+:root{--sky1:#9CC9FF;--sky2:#E9DDFF;--ink:#1B1740;--muted:#4A4378;--hl:#C2410C;--on-hl:#fff;--card:#fff;--line:#7A6CC9;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;color-scheme:dark}}
+:root[data-theme="dark"]{--sky1:#14123A;--sky2:#3A2273;--ink:#F6F3FF;--muted:#CFC7F3;--hl:#FFC93C;--on-hl:#1B1740;--card:#251C55;--line:#6D5BB8;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:linear-gradient(var(--sky1),var(--sky2)) fixed;color:var(--ink);font-family:'Fredoka',ui-rounded,'Trebuchet MS',system-ui,sans-serif}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit}
+button:focus-visible,a:focus-visible{outline:4px solid var(--hl);outline-offset:3px}
+.wrap{max-width:600px;margin:0 auto;padding:12px 14px 28px;text-align:center}
+header{display:flex;align-items:center;gap:10px}
+header h1{flex:1;margin:0;font-size:clamp(1.6rem,7vw,2.4rem)}
+.home{background:var(--card);border:2px solid var(--line);border-radius:12px;padding:6px 12px;text-decoration:none;font-weight:600}
+.tabs{display:flex;gap:8px;justify-content:center;margin:10px 0}
+.tabs button,.bar button,#spk,#nxt{background:var(--card);border:3px solid var(--line);border-radius:16px;min-height:48px;padding:6px 14px;font-weight:600;cursor:pointer}
+.tabs button{flex:1;max-width:240px}
+[aria-pressed="true"]{background:var(--hl)!important;color:var(--on-hl)!important;border-color:var(--ink)!important}
+#card{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:10px 14px;display:flex;align-items:center;gap:10px;text-align:left;flex-wrap:wrap}
+#cw{flex:1;min-width:180px}
+#ct{font-size:1.4rem;font-weight:700}#ch{color:var(--muted)}#prog{letter-spacing:2px;font-size:1.2rem}
+#nxt{background:var(--hl);color:var(--on-hl);border-color:var(--ink)}
+#bw{margin:12px auto 6px;width:100%;max-width:560px}
+#cv{display:block;width:100%;border-radius:20px;border:4px solid var(--line);touch-action:none;cursor:pointer}
+#info{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:600;margin:6px 4px}
+#see{color:var(--muted)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0}
+#msg{min-height:1.6em;font-size:1.2rem;font-weight:600;margin:4px 0}
+.fall{position:fixed;top:-30px;font-size:2rem;pointer-events:none;animation:fall 1.8s ease-in forwards;z-index:9}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fall{display:none}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header><a class="home" href="index.html">← Home</a><h1>Toothpick Builder</h1></header>
+  <div class="tabs" id="modes"><button data-m="c" aria-pressed="true">🎯 Challenges</button><button data-m="f" aria-pressed="false">🎨 Free build</button></div>
+  <div class="tabs" id="lats"><button data-l="s" aria-pressed="true">▢ Square dots</button><button data-l="t" aria-pressed="false">△ Triangle dots</button></div>
+  <section id="card"><div id="cw"><div id="ct"></div><div id="ch"></div><div id="prog" aria-label="Stars earned"></div></div><button id="spk" aria-label="Read it to me">🔊</button><button id="nxt" hidden>Next ➜</button></section>
+  <div id="bw"><canvas id="cv" aria-label="Dot board for placing toothpicks"></canvas></div>
+  <div id="info"><b id="cnt"></b><span id="see"></span></div>
+  <p id="msg" aria-live="polite"></p>
+  <div class="bar"><button id="undo">↩ Undo</button><button id="clr">🗑 Clear</button><button id="num">🔢 Count them</button><button id="nm" aria-pressed="true">🏷 Names</button><button id="sv">📷 Save</button></div>
+</main>
+<script>
+const $=s=>document.querySelector(s),pick=a=>a[Math.floor(Math.random()*a.length)],sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const COLS=7,ROWS=7,NAMES={triangle:3,square:4,rectangle:4,diamond:4,trapezoid:4,pentagon:5,hexagon:6,octagon:8};
+const FILL={triangle:'#ff7b72',square:'#ffc93c',rectangle:'#38c9b8',diamond:'#b07cff',trapezoid:'#ff8fab',hexagon:'#7bd34a'};
+const CH={s:[
+ {t:'Make a square',h:'A square has 4 sides that are the same.',ok:c=>c.square>=1},
+ {t:'Make a rectangle',h:'A rectangle has 2 long sides and 2 short sides.',ok:c=>c.rectangle>=1},
+ {t:'Make a triangle',h:'Try a slanted toothpick! A triangle has 3 sides.',ok:c=>c.triangle>=1},
+ {t:'Make 2 squares',h:'Two squares can share a toothpick.',ok:c=>c.square>=2},
+ {t:'Build a house',h:'A box with a triangle roof!',ok:c=>(c.square||0)+(c.rectangle||0)>=1&&c.triangle>=1}],
+ t:[
+ {t:'Make a triangle',h:'A triangle has 3 sides and 3 corners.',ok:c=>c.triangle>=1},
+ {t:'Make a diamond',h:'A diamond has 4 sides the same, tipped over.',ok:c=>c.diamond>=1},
+ {t:'Make a trapezoid',h:'4 sides, and only 2 of them go the same way.',ok:c=>c.trapezoid>=1},
+ {t:'Make a hexagon',h:'A hexagon has 6 sides!',ok:c=>c.hexagon>=1},
+ {t:'Make 3 triangles',h:'Triangles can share sides.',ok:c=>c.triangle>=3}]};
+const IDEAS=['a house 🏠','a sailboat ⛵','a rocket 🚀','a tree 🌳','a flower 🌸','a fish 🐟','a kite 🪁','a robot 🤖','a castle 🏰','a snowman ⛄'];
+let lat='s',mode='c',E=[],hist=[],sel=null,st=null,dp=null,hi=-1,busy=false,ci=0,sol=false,names=true,idea=pick(IDEAS),FC=[],CN={},unit=40,pad=24,W=300,Hc=300;
+const done={s:new Set(),t:new Set()},cv=$('#cv'),cx=cv.getContext('2d');
+// ---------- lattice
+const P=id=>{const[i,j]=id.split(',').map(Number);return lat=='s'?[i,j]:[i+(j%2?.5:0),j*0.8660254037844386]};
+const px=id=>{const q=P(id);return[pad+q[0]*unit,pad+q[1]*unit]};
+const dots=()=>{const a=[];for(let j=0;j<ROWS;j++)for(let i=0;i<COLS;i++)a.push(i+','+j);return a};
+const nbrs=id=>{const[i,j]=id.split(',').map(Number),d=lat=='s'?[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]:j%2?[[1,0],[-1,0],[0,-1],[1,-1],[0,1],[1,1]]:[[1,0],[-1,0],[-1,-1],[0,-1],[-1,1],[0,1]];return d.map(([a,b])=>[i+a,j+b]).filter(([x,y])=>x>=0&&x<COLS&&y>=0&&y<ROWS).map(([x,y])=>x+','+y)};
+const key=(a,b)=>a<b?a+'|'+b:b+'|'+a;
+function lay(){const w=Math.min(560,$('#bw').clientWidth||560),dpr=devicePixelRatio||1;unit=(w-2*pad)/(lat=='s'?COLS-1:COLS-.5);const h=2*pad+(ROWS-1)*unit*(lat=='s'?1:.866);W=w;Hc=h;cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';cx.setTransform(dpr,0,0,dpr,0,0)}
+// ---------- shape finding: walk the faces of the toothpick graph
+function faces(){const adj=new Map();
+ E.forEach(([a,b])=>{(adj.get(a)||adj.set(a,[]).get(a)).push(b);(adj.get(b)||adj.set(b,[]).get(b)).push(a)});
+ for(let ch=true;ch;){ch=false;adj.forEach((n,v)=>{if(n.length<2){n.forEach(u=>{const l=adj.get(u);l.splice(l.indexOf(v),1)});adj.delete(v);ch=true}})}
+ adj.forEach((n,v)=>{const q=P(v);n.sort((a,b)=>{const A=P(a),B=P(b);return Math.atan2(A[1]-q[1],A[0]-q[0])-Math.atan2(B[1]-q[1],B[0]-q[0])})});
+ const seen=new Set(),out=[];
+ adj.forEach((n,u0)=>n.forEach(v0=>{if(seen.has(u0+'>'+v0))return;const w=[];let a=u0,b=v0,g=0;
+  while(!seen.has(a+'>'+b)&&g++<300){seen.add(a+'>'+b);w.push(a);const nb=adj.get(b),i=nb.indexOf(a),c=nb[(i+nb.length-1)%nb.length];a=b;b=c}
+  let ar=0;w.forEach((id,i)=>{const p=P(id),q=P(w[(i+1)%w.length]);ar+=p[0]*q[1]-q[0]*p[1]});
+  if(ar>1e-6&&new Set(w).size==w.length&&w.length>=3)out.push(w)}));
+ return out}
+function cls(walk){let p=walk.map(P),n=p.length;p=p.filter((q,i)=>{const a=p[(i+n-1)%n],b=p[(i+1)%n];return Math.abs((q[0]-a[0])*(b[1]-q[1])-(q[1]-a[1])*(b[0]-q[0]))>1e-6});n=p.length;if(n<3)return null;
+ const v=p.map((q,i)=>{const r=p[(i+1)%n];return[r[0]-q[0],r[1]-q[1]]}),L=v.map(a=>Math.hypot(a[0],a[1])),eq=L.every(l=>Math.abs(l-L[0])<1e-6);
+ if(n==3)return'triangle';
+ if(n==4){const rt=v.every((a,i)=>{const b=v[(i+1)%4];return Math.abs(a[0]*b[0]+a[1]*b[1])<1e-6}),par=(a,b)=>Math.abs(a[0]*b[1]-a[1]*b[0])<1e-6,p1=par(v[0],v[2]),p2=par(v[1],v[3]);
+  if(rt)return eq?'square':'rectangle';if(eq)return'diamond';if(p1!==p2)return'trapezoid';return'4-sided shape'}
+ return n==5?'pentagon':n==6?'hexagon':n==8?'octagon':n+'-sided shape'}
+function recompute(){FC=[];CN={};faces().forEach(w=>{const nm=cls(w);if(nm){FC.push({w,nm});CN[nm]=(CN[nm]||0)+1}});
+ $('#cnt').textContent='Toothpicks used: '+E.length;
+ const k=Object.keys(CN);$('#see').textContent=k.length?'I see: '+k.map(x=>CN[x]+' '+x+(CN[x]>1?'s':'')).join(', '):'Tap two dots to place a toothpick.';
+ draw();if(mode=='c'&&!sol&&CH[lat][ci].ok(CN))win()}
+// ---------- drawing
+function draw(){const g=cx;g.clearRect(0,0,W,Hc);g.fillStyle='#2b2160';g.fillRect(0,0,W,Hc);
+ FC.forEach(f=>{g.beginPath();f.w.map(px).forEach((q,i)=>i?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.closePath();g.fillStyle=(FILL[f.nm]||'#9fb4ff')+'88';g.fill()});
+ dots().forEach(id=>{const q=px(id);g.beginPath();g.arc(q[0],q[1],unit*.07,0,7);g.fillStyle='#8d80d6';g.fill()});
+ g.lineCap='round';
+ E.forEach(([a,b],i)=>{const A=px(a),B=px(b);[['#8a5a22',.17],[i===hi?'#ff9f1c':'#efd08e',.1]].forEach(([c,w])=>{g.strokeStyle=c;g.lineWidth=unit*w;g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(B[0],B[1]);g.stroke()})});
+ if(sel){nbrs(sel).forEach(id=>{const q=px(id);g.beginPath();g.arc(q[0],q[1],unit*.12,0,7);g.fillStyle='#fff';g.fill()});const q=px(sel);g.beginPath();g.arc(q[0],q[1],unit*.17,0,7);g.fillStyle='#ffc93c';g.fill()}
+ if(st&&dp){const q=px(st);g.setLineDash([8,8]);g.strokeStyle='#fff';g.lineWidth=3;g.beginPath();g.moveTo(q[0],q[1]);g.lineTo(dp[0],dp[1]);g.stroke();g.setLineDash([])}
+ g.textAlign='center';g.textBaseline='middle';
+ if(names&&hi<0){g.font='700 '+unit*.2+'px Fredoka,sans-serif';g.fillStyle='#fff';FC.forEach(f=>{const p=f.w.map(px),c=p.reduce((s,q)=>[s[0]+q[0]/p.length,s[1]+q[1]/p.length],[0,0]);g.fillText(f.nm,c[0],c[1])})}
+ if(hi>=0){g.font='700 '+unit*.28+'px Fredoka,sans-serif';for(let i=0;i<=hi;i++){const A=px(E[i][0]),B=px(E[i][1]),x=(A[0]+B[0])/2,y=(A[1]+B[1])/2;g.beginPath();g.arc(x,y,unit*.22,0,7);g.fillStyle=i===hi?'#ff9f1c':'#1B1740';g.fill();g.fillStyle='#fff';g.fillText(i+1,x,y+1)}}}
+// ---------- sound, speech, fun
+let ac;function beep(f,d){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+(d||.08))}catch(e){}}
+function speak(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(t));u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+const msg=t=>$('#msg').textContent=t;
+function party(){for(let i=0;i<18;i++){const s=document.createElement('span');s.className='fall';s.textContent=pick(['⭐','✨','🎉','🔺','🟦','🌟']);s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*.6+'s';document.body.append(s);setTimeout(()=>s.remove(),2600)}}
+// ---------- building
+function diagCross(a,b){const[i,j]=a.split(',').map(Number),[k,l]=b.split(',').map(Number);if(Math.abs(i-k)!=1||Math.abs(j-l)!=1)return false;return E.some(e=>key(e[0],e[1])===key(i+','+l,k+','+j))}
+function toggle(a,b){const k=key(a,b),i=E.findIndex(e=>key(e[0],e[1])===k);
+ if(i>=0){hist.push({e:E[i],add:false,i});E.splice(i,1);beep(300)}
+ else{if(lat=='s'&&diagCross(a,b)){msg('Oops! Those toothpicks would cross. 🙈');beep(180);return}E.push([a,b]);hist.push({e:[a,b],add:true});beep(620);msg('')}
+ recompute()}
+function undo(){const h=hist.pop();if(!h)return;if(h.add){const k=key(h.e[0],h.e[1]);E.splice(E.findIndex(e=>key(e[0],e[1])===k),1)}else E.splice(h.i,0,h.e);sel=null;recompute()}
+function clear(){E=[];hist=[];sel=null;hi=-1;recompute()}
+async function countThem(){if(!E.length||busy)return;busy=true;sel=null;for(let i=0;i<E.length;i++){hi=i;draw();speak(i+1);beep(400+i*25);await sleep(750)}hi=-1;busy=false;draw();msg('You used '+E.length+' toothpicks!');speak('You used '+E.length+' toothpicks!')}
+function win(){sol=true;done[lat].add(ci);const f=Object.keys(CN).filter(k=>NAMES[k]).map(k=>k+': '+NAMES[k]+' sides').join(' · ');msg('🎉 You did it! '+f);party();[523,659,784].forEach((x,i)=>setTimeout(()=>beep(x,.15),i*140));card()}
+function card(){const m=mode=='c',c=CH[lat][ci];$('#ct').textContent=m?c.t:'Build anything you can imagine!';$('#ch').textContent=m?c.h:'Try building '+idea;
+ $('#prog').textContent=m?CH[lat].map((_,i)=>done[lat].has(i)?'⭐':'☆').join(' '):'';
+ $('#nxt').hidden=m&&!sol;$('#nxt').textContent=m?(done[lat].size==CH[lat].length?'🏆 Start over':'Next ➜'):'💡 Another idea'}
+function setLat(l){lat=l;document.querySelectorAll('#lats button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l==l));ci=0;sol=false;E=[];hist=[];sel=null;lay();card();recompute();msg('')}
+document.querySelectorAll('#lats button').forEach(b=>b.onclick=()=>setLat(b.dataset.l));
+document.querySelectorAll('#modes button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;document.querySelectorAll('#modes button').forEach(x=>x.setAttribute('aria-pressed',x===b));sol=false;clear();card();msg('')});
+$('#nxt').onclick=()=>{if(mode=='c'){if(done[lat].size==CH[lat].length)done[lat].clear();ci=(ci+1)%CH[lat].length;sol=false;clear();msg('')}else idea=pick(IDEAS);card()};
+$('#spk').onclick=()=>speak(mode=='c'?CH[lat][ci].t+'. '+CH[lat][ci].h:'Build anything! Try building '+idea);
+$('#undo').onclick=undo;$('#clr').onclick=()=>{clear();msg('')};$('#num').onclick=countThem;
+$('#nm').onclick=()=>{names=!names;$('#nm').setAttribute('aria-pressed',names);draw()};
+$('#sv').onclick=()=>cv.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='my-toothpick-build.png';a.click()});
+// ---------- pointer: tap a dot, then a neighbor dot (or drag between them)
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*Hc/r.height]};
+function dotAt(p){let best=null,bd=unit*.5;dots().forEach(id=>{const q=px(id),d=Math.hypot(q[0]-p[0],q[1]-p[1]);if(d<bd){bd=d;best=id}});return best}
+cv.addEventListener('pointerdown',e=>{if(busy)return;e.preventDefault();dp=pos(e);st=dotAt(dp);try{cv.setPointerCapture(e.pointerId)}catch(x){}});
+cv.addEventListener('pointermove',e=>{if(st){dp=pos(e);draw()}});
+cv.addEventListener('pointerup',e=>{if(busy)return;const en=dotAt(pos(e));
+ if(st&&en&&st!==en){if(nbrs(st).includes(en))toggle(st,en);else msg('Toothpicks are short! Go to a dot right next to it.');sel=en}
+ else if(en&&st===en){if(sel&&sel!==en&&nbrs(sel).includes(en)){toggle(sel,en);sel=en}else sel=sel===en?null:en}
+ else if(!st)sel=null;
+ st=null;dp=null;draw()});
+addEventListener('resize',()=>{lay();draw()});
+setLat('s');
+</script>
+</body>
+</html>
